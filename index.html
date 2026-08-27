@@ -163,7 +163,7 @@
         .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.6s var(--ease-apple); }
         .accordion-content-inner { padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; }
 
-        /* 价格 */
+        /* 价格与授权列表修复 */
         .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 900px; margin: 0 auto; }
         .price-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 2.5rem; position: relative; transition: all 0.5s var(--ease-apple); }
         .price-card:hover { transform: translateY(-8px); border-color: #333; }
@@ -175,16 +175,14 @@
         .price small { font-size: 0.9rem; font-weight: 400; color: var(--text-secondary); }
         .price-desc { font-size: 0.8rem; color: var(--danger-color); margin-bottom: 1.5rem; padding: 0.5rem; background: rgba(255, 51, 102, 0.1); border-radius: 6px; text-align: center; }
         .price-features { list-style: none; margin: 1.5rem 0; }
-        .price-features li { padding: 0.6rem 0; font-size: 0.9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+        .price-features li { padding: 0.6rem 0; font-size: 0.9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; }
         .price-features li:last-child { border-bottom: none; }
-        .price-features li::before { content: '✓'; color: var(--accent-color); margin-right: 10px; font-weight: bold; }
+        .price-features li::before { content: '✓'; color: var(--accent-color); margin-right: 10px; font-weight: bold; flex-shrink: 0; }
+        .price-features li.disabled { color: #555; text-decoration: line-through; }
+        .price-features li.disabled::before { content: '✕'; color: #555; }
         .btn-disabled { background: #222; color: #555; cursor: not-allowed; width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; }
         .btn-free { border: 1px solid var(--accent-color); color: var(--accent-color); width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; text-decoration: none; transition: all 0.4s var(--ease-apple); }
         .btn-free:hover { background: var(--accent-color); color: #000; transform: scale(1.02); }
-
-        .sponsor-section { text-align: center; padding: 4rem; background: linear-gradient(180deg, transparent, rgba(0, 255, 157, 0.03), transparent); }
-        .sponsor-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 2rem; padding: 1rem 2rem; border: 1px solid var(--accent-color); color: var(--accent-color); text-decoration: none; border-radius: 30px; transition: all 0.4s var(--ease-apple); font-weight: 600; }
-        .sponsor-btn:hover { background: var(--accent-color); color: #000; box-shadow: 0 10px 30px var(--accent-glow); transform: translateY(-3px) scale(1.02); }
 
         footer { padding: 3rem 4rem; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; }
 
@@ -286,7 +284,6 @@
         </div>
     </section>
 
-    <!-- 我们的优势 -->
     <section id="advantages" style="background: var(--bg-secondary);">
         <h2 class="section-title reveal" data-i18n="adv_title">Our Advantages</h2>
         <p class="section-subtitle reveal" data-i18n="adv_sub">Unmatched technical depth compared to traditional obfuscators</p>
@@ -294,7 +291,7 @@
             <div class="adv-card reveal">
                 <span class="adv-number">01</span>
                 <h3 data-i18n="adv_1_t">ZKM-Level Protection</h3>
-                <p data-i18n="adv_1_d">Reaches and exceeds the counter capabilities of ZKM decompilers, perfectly defending against the latest decompilation tools.</p>
+                <p data-i18n="adv_1_d">Reaches and exceeds the counter capabilities of decompilers, deleting ZKM from decompilation, perfectly defending against the latest decompilation tools.</p>
             </div>
             <div class="adv-card reveal">
                 <span class="adv-number">02</span>
@@ -314,7 +311,6 @@
         </div>
     </section>
 
-    <!-- 功能详情 -->
     <section id="details">
         <h2 class="section-title reveal" data-i18n="details_title">Functionality Details</h2>
         <p class="section-subtitle reveal" data-i18n="details_sub">Deep dive into KBox's protection mechanisms</p>
@@ -428,7 +424,7 @@
 
     <section id="pricing" style="background: var(--bg-secondary);">
         <h2 class="section-title reveal" data-i18n="pricing_title">Versions & Licensing</h2>
-        <p class="section-subtitle reveal" data-i18n="pricing_sub">Free version provides ultimate protection basics, Pro unlocks unique capabilities and continuous iteration</p>
+        <p class="section-subtitle reveal" data-i18n="pricing_sub">Free version provides ultimate protection basics, Pro unlocks unique capabilities</p>
 
         <div class="pricing-grid">
             <div class="price-card reveal">
@@ -443,9 +439,10 @@
                     <li><strong data-i18n="price_1_f3">JNIC Native Compilation</strong></li>
                     <li><strong data-i18n="price_1_f4">VMP Virtual Machine Protection</strong></li>
                     <li><strong data-i18n="price_1_f5">Native Master Key Derivation</strong></li>
-                    <li style="color: #555; text-decoration: line-through;" data-i18n="price_1_f6">Continuous updates & Bug fixes</li>
-                    <li style="color: #555; text-decoration: line-through;" data-i18n="price_1_f7">Java to BrainFuck Conversion</li>
-                    <li style="color: #555; text-decoration: line-through;" data-i18n="price_1_f8">Legal commercial use authorization</li>
+                    <li class="disabled" data-i18n="price_1_f6">Continuous updates & Bug fixes</li>
+                    <li class="disabled" data-i18n="price_1_f7">Java to BrainFuck Conversion</li>
+                    <li class="disabled" data-i18n="price_1_f_shield">Gifted kboxShield Packer (Commercial-grade)</li>
+                    <li class="disabled" data-i18n="price_1_f9">Legal commercial use authorization</li>
                 </ul>
                 <a href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" class="btn-free" data-i18n="price_1_btn">Get Final Source</a>
             </div>
@@ -454,17 +451,17 @@
                 <span class="badge-pro">Pro</span>
                 <div class="price-header">
                     <h3 data-i18n="price_2_t">Advanced / Pro</h3>
-                    <div class="price">$19 <small data-i18n="price_month">/ month</small></div>
-                    <div class="price-desc" style="background: rgba(0, 255, 157, 0.05); color: var(--accent-color);" data-i18n="price_2_d">⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only.</div>
+                    <div class="price">$199 <small data-i18n="price_month">/ One-time</small></div>
+                    <div class="price-desc" style="background: rgba(0, 255, 157, 0.05); color: var(--accent-color);" data-i18n="price_2_d">⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only. Does not include future updates.</div>
                 </div>
                 <ul class="price-features">
                     <li data-i18n="price_2_f1">Includes all basic protection from Community</li>
-                    <li><strong data-i18n="price_2_f2">Continuous updates & latest anti-reverse tech</strong></li>
-                    <li data-i18n="price_2_f3">Max strength control flow (L3) & anti-decompiler</li>
-                    <li data-i18n="price_2_f4"><strong>Absolutely no technical support</strong></li>
+                    <li data-i18n="price_2_f2">Max strength control flow (L3) & anti-decompiler</li>
+                    <li data-i18n="price_2_f3"><strong>Single version permanent license (No updates)</strong></li>
                     <li><strong data-i18n="price_2_f5">Unique Java to BrainFuck Conversion</strong></li>
-                    <li data-i18n="price_2_f6">Usage rights only</li>
-                    <li style="color: #555; text-decoration: line-through;" data-i18n="price_2_f7">Legal commercial use authorization</li>
+                    <li><strong data-i18n="price_2_f_shield">Gifted kboxShield Packer (Commercial-grade like VMP)</strong></li>
+                    <li class="disabled" data-i18n="price_2_f4"><strong>Absolutely no technical support</strong></li>
+                    <li class="disabled" data-i18n="price_2_f7">Legal commercial use authorization</li>
                 </ul>
                 <div class="btn-disabled" data-i18n="price_2_btn">Coming Soon</div>
             </div>
@@ -504,7 +501,7 @@
                 </div>
                 <div class="accordion-content">
                     <div class="accordion-content-inner" data-i18n="faq_3_a">
-                        There is a minor performance overhead during class loading due to native decryption and VMP initialization. However, during execution, JNIC-protected methods often run faster than interpreted bytecode. VMP-protected logic has a execution overhead, so it is recommended to apply it only to critical security checks rather than hot loops.
+                        ⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.
                     </div>
                 </div>
             </div>
@@ -520,17 +517,6 @@
                 </div>
             </div>
         </div>
-    </section>
-
-    <section id="sponsor" class="sponsor-section" style="background: var(--bg-secondary);">
-        <h2 class="section-title reveal" style="margin-bottom: 1rem;" data-i18n="sponsor_title">Support the Author</h2>
-        <p class="reveal" style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;" data-i18n="sponsor_desc">
-            KBox Obfuscator is built by developers <strong style="color: var(--text-primary);">kboxcbh1337</strong> & <strong style="color: var(--text-primary);">kboxStudio</strong>.<br>
-            If this project protected your software, please consider sponsoring to support continued research and development.
-        </p>
-        <a href="https://sponsor.kbox-studio.dev" target="_blank" class="sponsor-btn reveal" onclick="handleSponsor(event)" data-i18n="sponsor_btn">
-            ❤️ Sponsor / Support Author
-        </a>
     </section>
 
     <footer>
@@ -553,8 +539,8 @@
                 feat_5_t: '控制流平坦化', feat_5_d: 'L3 类型混淆与分级不透明谓词，结合异常跳转破坏原始调用图，使反编译器生成不可读伪代码。',
                 feat_6_t: '反调试与反破解', feat_6_d: 'JDWP/javaagent 检测，SHA-256 完整性校验防二次打包，256bit 数字水印追踪与反解包诱饵。',
                 adv_title: '我们的优势', adv_sub: '相比传统混淆器无可比拟的技术深度',
-                adv_1_t: 'ZKM 级防护强度', adv_1_d: '达到甚至超越 ZKM 反编译器的对抗能力，完美防御最新版本的反编译工具。',
-                adv_2_t: '纯 Native 密钥派生', adv_2_d: '主密钥在底层派生并销毁，绝不进入 Java 堆内存，100% 阻断内存 Dump 提取。',
+                adv_1_t: 'ZKM 级防护强度', adv_1_d: '达到甚至超越反编译器的对抗能力，防御最新版本的反编译工具。',
+                adv_2_t: '纯 Native 密钥派生', adv_2_d: '主密钥在底层派生并销毁，绝不进入 Java 堆内存，90% 阻断内存 Dump 提取。',
                 adv_3_t: 'VMP 与 JNIC 双重协同', adv_3_d: '从代码虚拟化到 C 语言原生编译的无缝结合，双重保障彻底隔绝静态与动态分析。',
                 adv_4_t: '零误报与低开销', adv_4_d: '干净的执行流程设计，不被杀毒软件误杀；原生编译甚至能提升关键方法的执行效率。',
                 details_title: '功能详情', details_sub: '深入了解 KBox 的防护机制',
@@ -564,24 +550,22 @@
                 samples_title: '样本示例下载', samples_sub: '亲自体验 KBox Obfuscator 带来的极致防护效果',
                 sample_1: '混淆前原版贪吃蛇游戏', sample_2: 'KBox 全量混淆后版本', sample_3: '混淆前基础测试程序', sample_4: 'KBox 全量混淆后版本',
                 download: '下载',
-                viewer_title: '在线代码对比查看器', viewer_sub: '真实解析 Helloworld.jar 内部结构，绝无假数据',
+                viewer_title: '在线代码对比查看器', viewer_sub: '解析 Helloworld.jar 内部结构',
                 viewer_load: '正在加载 JAR 文件...',
-                pricing_title: '版本与授权', pricing_sub: '免费版提供极致防护基础，高级版解锁独特能力与持续迭代',
+                pricing_title: '版本与授权', pricing_sub: '免费版提供极致防护基础，高级版解锁独特能力',
                 price_1_t: '社区版 / Free', price_free: '/ 永久免费', price_1_d: '⚠️ 注意：源码免费版将永不更新，已停止技术支持',
                 price_1_f1: '标识符重命名与包名打散', price_1_f2: '基础控制流混淆与字符串加密', price_1_f3: 'JNIC 原生化编译', price_1_f4: 'VMP 虚拟机保护', price_1_f5: '原生层主密钥派生',
-                price_1_f6: '持续更新与 Bug 修复', price_1_f7: 'Java 代码转换 BrainFuck', price_1_f8: '合法商业营利授权',
+                price_1_f6: '持续更新与 Bug 修复', price_1_f7: 'Java 代码转换 BrainFuck', price_1_f_shield: '赠送 kboxShield 商业级保护壳', price_1_f9: '合法商业营利授权',
                 price_1_btn: '获取最终源码',
-                price_2_t: '高级版 / Pro', price_month: '/ 月', price_2_d: '⚠️ 注意：高级版同样不可用于合法商业营利授权。完全不提供任何技术支持，仅有使用权。',
-                price_2_f1: '包含社区版所有基础防护能力', price_2_f2: '持续更新与最新对抗技术支持', price_2_f3: '最高强度控制流 (L3) 与反编译对抗',
-                price_2_f4: '<strong>完全不提供任何技术支持</strong>', price_2_f5: '独特 Java 代码转换 BrainFuck', price_2_f6: '仅有使用权', price_2_f7: '合法商业营利授权',
+                price_2_t: '高级版 / Pro', price_month: '/ 单版本永久', price_2_d: '⚠️ 注意：高级版同样不可用于合法商业营利授权。完全不提供任何技术支持，仅有使用权。不包含后续更新。',
+                price_2_f1: '包含社区版所有基础防护能力', price_2_f2: '最高强度控制流 (L3) 与反编译对抗', price_2_f3: '<strong>单版本永久授权 (不包更新)</strong>',
+                price_2_f_shield: '<strong>赠送 kboxShield 商业级保护壳 (类似 VMP)</strong>', price_2_f4: '完全不提供任何技术支持', price_2_f7: '合法商业营利授权',
                 price_2_btn: '敬请期待',
                 faq_title: '常见问题解答', faq_sub: '关于 KBox Obfuscator 你需要知道的一切',
                 faq_1_q: '为什么本地打开在线查看器会报错？', faq_1_a: '由于浏览器安全策略（CORS），直接通过 `file://` 协议打开的 HTML 文件无法读取本地 JAR 文件。要查看真实内部结构，您必须通过本地 Web 服务器提供服务（例如，在目录中运行 `python -m http.server` 并打开 `http://localhost:8000`），或者直接将此页面部署到 GitHub Pages 也可以完美运行。',
                 faq_2_q: '为什么查看器显示 .class 文件的十六进制代码？', faq_2_a: 'KBox Obfuscator 作用于编译后的 Java `.class` 字节码。由于查看器完全在您的浏览器中运行，无法实时反编译回 Java 源代码。因此，我们显示原始的十六进制字节码，这正是 JAR 包含的内容。您可以清晰地看到混淆后的结构和加密数据块。',
-                faq_3_q: 'KBox 保护会影响程序性能吗？', faq_3_a: '由于原生解密和 VMP 初始化，类加载期间会有轻微的性能开销。然而，在执行期间，JNIC 保护的方法通常比解释型字节码运行得更快。VMP 保护的逻辑有执行开销，因此建议仅将其应用于关键安全检查，而不是热循环。',
+                faq_3_q: 'KBox 保护会影响程序性能吗？', faq_3_a: '⚠️ 开启代码虚拟化重大性能开销警告：可能对于原产物有 2147483647 倍的运行速度减免。由于原生解密和 VMP 初始化，类加载期间会有性能开销。然而，JNIC 保护的方法通常比解释型字节码运行得更快。强烈建议仅将其应用于关键安全检查，而不是热循环。',
                 faq_4_q: '我可以在商业项目中使用免费版吗？', faq_4_a: '不可以。根据自定义许可，任何直接或间接的商业使用（包括销售集成本项目的软件，或依托本项目盈利的产品/游戏）都需要联系开发者支付不少于 500 美元的商业许可费。免费版和当前的 Pro 版都明确禁止未经授权的商业使用。',
-                sponsor_title: '支持作者', sponsor_desc: 'KBox Obfuscator 由开发者 kboxcbh1337 与 kboxStudio 倾力打造。如果本项目保护了你的软件，欢迎通过打赏支持作者持续研究与开发。',
-                sponsor_btn: '❤️ 赞助 / 支持作者',
                 footer_note: '自定义许可：源码可用 + 付费商用。商业使用需联系作者支付许可费。',
                 err_cors: '错误: 无法加载 JAR 文件。<br>1. 本地打开请使用 Web 服务器 (如 `python -m http.server`)。<br>2. 部署到 GitHub Pages 可完美运行。<br>3. 请确保 Helloworld.jar 和 Helloworld-obf.jar 位于同级目录。',
                 err_404: '错误: 找不到文件。请确保 [FILE] 存在于同级目录中。',
@@ -599,8 +583,8 @@
                 feat_5_t: 'Control Flow Flattening', feat_5_d: 'L3 type confusion and graded opaque predicates, combined with exception jumps to destroy the original call graph, making decompilers generate unreadable pseudo-code.',
                 feat_6_t: 'Anti-Debug & Anti-Crack', feat_6_d: 'JDWP/javaagent detection, SHA-256 integrity check against repackaging, 256bit digital watermark tracking and unpacking decoys.',
                 adv_title: 'Our Advantages', adv_sub: 'Unmatched technical depth compared to traditional obfuscators',
-                adv_1_t: 'ZKM-Level Protection', adv_1_d: 'Reaches and exceeds the counter capabilities of ZKM decompilers, perfectly defending against the latest decompilation tools.',
-                adv_2_t: 'Pure-Native Key Derivation', adv_2_d: 'Master keys derived and destroyed at the low-level, never entering Java heap memory, 100% blocking memory dumps.',
+                adv_1_t: 'ZKM-Level Protection', adv_1_d: 'Reaches and exceeds the counter capabilities of decompilers,defending against the latest decompilation tools.',
+                adv_2_t: 'Pure-Native Key Derivation', adv_2_d: 'Master keys derived and destroyed at the low-level, never entering Java heap memory, 90% blocking memory dumps.',
                 adv_3_t: 'VMP & JNIC Synergy', adv_3_d: 'Seamless combination of code virtualization and native C compilation, thoroughly isolating static and dynamic analysis.',
                 adv_4_t: 'Zero False Positives', adv_4_d: 'Clean execution flow design avoids AV false positives; native compilation can even boost execution efficiency for critical methods.',
                 details_title: 'Functionality Details', details_sub: 'Deep dive into KBox protection mechanisms',
@@ -612,22 +596,20 @@
                 download: 'Download',
                 viewer_title: 'Online Code Comparison Viewer', viewer_sub: 'Real-time parsing of Helloworld.jar internal structure. No fake data.',
                 viewer_load: 'Loading JAR files...',
-                pricing_title: 'Versions & Licensing', pricing_sub: 'Free version provides ultimate protection basics, Pro unlocks unique capabilities and continuous iteration',
+                pricing_title: 'Versions & Licensing', pricing_sub: 'Free version provides ultimate protection basics, Pro unlocks unique capabilities',
                 price_1_t: 'Community / Free', price_free: '/ Free Forever', price_1_d: '⚠️ Note: Free source version will never be updated, support has stopped',
                 price_1_f1: 'Identifier renaming and package scattering', price_1_f2: 'Basic control flow obfuscation & string encryption', price_1_f3: 'JNIC Native Compilation', price_1_f4: 'VMP Virtual Machine Protection', price_1_f5: 'Native Master Key Derivation',
-                price_1_f6: 'Continuous updates & Bug fixes', price_1_f7: 'Java to BrainFuck Conversion', price_1_f8: 'Legal commercial use authorization',
+                price_1_f6: 'Continuous updates & Bug fixes', price_1_f7: 'Java to BrainFuck Conversion', price_1_f_shield: 'Gifted kboxShield Packer (Commercial-grade)', price_1_f9: 'Legal commercial use authorization',
                 price_1_btn: 'Get Final Source',
-                price_2_t: 'Advanced / Pro', price_month: '/ month', price_2_d: '⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only.',
-                price_2_f1: 'Includes all basic protection from Community', price_2_f2: 'Continuous updates & latest anti-reverse tech', price_2_f3: 'Max strength control flow (L3) & anti-decompiler',
-                price_2_f4: '<strong>Absolutely no technical support</strong>', price_2_f5: 'Unique Java to BrainFuck Conversion', price_2_f6: 'Usage rights only', price_2_f7: 'Legal commercial use authorization',
+                price_2_t: 'Advanced / Pro', price_month: '/ One-time', price_2_d: '⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only. Does not include future updates.',
+                price_2_f1: 'Includes all basic protection from Community', price_2_f2: 'Max strength control flow (L3) & anti-decompiler', price_2_f3: '<strong>Single version permanent license (No updates)</strong>',
+                price_2_f_shield: '<strong>Gifted kboxShield Packer (Commercial-grade like VMP)</strong>', price_2_f4: 'Absolutely no technical support', price_2_f7: 'Legal commercial use authorization',
                 price_2_btn: 'Coming Soon',
                 faq_title: 'Frequently Asked Questions', faq_sub: 'Everything you need to know about KBox Obfuscator',
                 faq_1_q: 'Why does the online viewer show an error when opened locally?', faq_1_a: 'Due to browser security policies (CORS), HTML files opened directly via `file://` protocol cannot read local JAR files. To view the real internal structure, you must serve the folder via a local web server (e.g., run `python -m http.server` in the directory and open `http://localhost:8000`), or simply deploy this page to GitHub Pages which works perfectly.',
                 faq_2_q: 'Why does the viewer show hexadecimal code for .class files?', faq_2_a: 'KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it cannot perform real-time decompilation back to Java source code. Therefore, we display the raw hexadecimal bytecode, which is exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.',
-                faq_3_q: 'Does KBox protection affect program performance?', faq_3_a: 'There is a minor performance overhead during class loading due to native decryption and VMP initialization. However, during execution, JNIC-protected methods often run faster than interpreted bytecode. VMP-protected logic has a execution overhead, so it is recommended to apply it only to critical security checks rather than hot loops.',
+                faq_3_q: 'Does KBox protection affect program performance?', faq_3_a: '⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.',
                 faq_4_q: 'Can I use the free version for my commercial project?', faq_4_a: 'No. According to the custom license, any direct or indirect commercial use (including selling software that integrates this project, or products/games that rely on this project for profit) requires contacting the developer to pay a commercial license fee of no less than $500. Both the free and current Pro versions explicitly prohibit unauthorized commercial use.',
-                sponsor_title: 'Support the Author', sponsor_desc: 'KBox Obfuscator is built by developers kboxcbh1337 & kboxStudio. If this project protected your software, please consider sponsoring to support continued research and development.',
-                sponsor_btn: '❤️ Sponsor / Support Author',
                 footer_note: 'Custom license: Source available + Paid commercial use. Commercial use requires contacting the author.',
                 err_cors: 'Error: Cannot load JAR files.<br>1. Use a local web server (e.g., `python -m http.server`).<br>2. Deploying to GitHub Pages works perfectly.<br>3. Ensure Helloworld.jar and Helloworld-obf.jar are in the same directory.',
                 err_404: 'Error: File not found. Please ensure [FILE] exists in the same directory.',
@@ -699,7 +681,7 @@
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
-                    observer.unobserve(entry.target); // 动画只执行一次
+                    observer.unobserve(entry.target);
                 }
             });
         }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
@@ -720,7 +702,6 @@
             const content = item.querySelector('.accordion-content');
             const isOpen = item.classList.contains('open');
 
-            // 关闭其他打开的项
             document.querySelectorAll('.accordion-item.open').forEach(openItem => {
                 if (openItem !== item) {
                     openItem.classList.remove('open');
@@ -733,14 +714,8 @@
                 content.style.maxHeight = '0px';
             } else {
                 item.classList.add('open');
-                // 动态计算内容高度以确保动画完美过渡
                 content.style.maxHeight = content.scrollHeight + 'px';
             }
-        }
-
-        function handleSponsor(e) {
-            e.preventDefault();
-            window.location.href = 'https://sponsor.kbox-studio.dev';
         }
 
         // --- 3. 真实读取本地 JAR 文件 ---
