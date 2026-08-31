@@ -472,7 +472,7 @@
                 </div>
                 <div class="accordion-content">
                     <div class="accordion-content-inner" data-i18n="faq_2_a">
-                        KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it attempts to parse the structural definitions and method signatures directly. If a class is heavily encrypted or its structure is deliberately destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.
+                        KBox Obfuscator operates on compiled Java `.class` bytecode. The viewer attempts to parse its structure and method signatures directly. If a class is heavily encrypted or its structure is intentionally destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.
                     </div>
                 </div>
             </div>
@@ -925,12 +925,13 @@
                 for (let i = 1; i < cpCount; i++) {
                     const tag = u1();
                     switch(tag) {
-                        case 1: // Utf8
+                        case 1: { // Utf8
                             const len = u2();
                             let str = '';
                             for(let j=0; j<len; j++) str += String.fromCharCode(u1());
                             cp[i] = { type: 'Utf8', value: str };
                             break;
+                        }
                         case 3: case 4: u4(); cp[i] = {}; break;
                         case 5: case 6: u4(); u4(); cp[i] = {}; i++; break;
                         case 7: cp[i] = { type: 'Class', nameIndex: u2() }; break;
@@ -964,7 +965,7 @@
                         desc: getUtf8(nat.descIndex)
                     };
                 };
-                const parseDesc = (desc) => desc.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]');
+                const parseDesc = (desc) => desc ? desc.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]') : '';
 
                 u2(); // access flags
                 const thisClass = getClassName(u2());
@@ -1052,28 +1053,35 @@
                                 let cPos = 0;
                                 const cu1 = () => codeBytes[cPos++];
                                 const cu2 = () => (cu1() << 8) | cu1();
+                                
                                 while(cPos < codeLen) {
                                     const op = cu1();
                                     let instr = `        // ${cPos-1}: `;
                                     switch(op) {
-                                        case 0x12: // ldc
-                                            instr += `ldc ${getUtf8(cp[cu1()].stringIndex) || cp[cu1()]}`;
+                                        case 0x12: { // ldc
+                                            const idx = cu1();
+                                            const c = cp[idx];
+                                            if (c && c.type === 'String') instr += `ldc "${getUtf8(c.stringIndex)}"`;
+                                            else instr += `ldc #${idx}`;
                                             break;
+                                        }
                                         case 0xb2: // getstatic
                                         case 0xb3: // putstatic
                                         case 0xb4: // getfield
-                                        case 0xb5: // putfield
+                                        case 0xb5: { // putfield
                                             const fref = getRef(cu2());
                                             instr += `${['getstatic','putstatic','getfield','putfield'][op-0xb2]} ${fref.className}.${fref.name}`;
                                             break;
+                                        }
                                         case 0xb6: // invokevirtual
                                         case 0xb7: // invokespecial
-                                        case 0xb8: // invokestatic
+                                        case 0xb8: { // invokestatic
                                             const mref = getRef(cu2());
-                                            instr += `${['invokevirtual','invokespecial','invokestatic'][op-0xb6]} ${mref.className}.${mref.name}(${parseDesc(mref.desc.match(/\((.*)\)/)[1])})`;
+                                            instr += `${['invokevirtual','invokespecial','invokestatic'][op-0xb6]} ${mref.className}.${mref.name}()`;
                                             break;
+                                        }
                                         case 0xb1: instr += `return`; break;
-                                        case 0xb2: instr += `getstatic`; cu2(); break;
+                                        case 0x2a: instr += `aload_0`; break;
                                         default:
                                             instr += `opcode_0x${op.toString(16)}`;
                                             break;
