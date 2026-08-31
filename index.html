@@ -472,7 +472,7 @@
                 </div>
                 <div class="accordion-content">
                     <div class="accordion-content-inner" data-i18n="faq_2_a">
-                        KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it cannot perform real-time decompilation back to Java source code. Therefore, we display the raw hexadecimal bytecode, which is exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.
+                        KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it attempts to parse the structural definitions and method signatures directly. If a class is heavily encrypted or its structure is deliberately destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.
                     </div>
                 </div>
             </div>
@@ -568,7 +568,7 @@
                 price_2_btn: '敬请期待',
                 faq_title: '常见问题解答', faq_sub: '关于 KBox Obfuscator 你需要知道的一切',
                 faq_1_q: '为什么本地打开在线查看器会报错？', faq_1_a: '由于浏览器安全策略（CORS），直接通过 `file://` 协议打开的 HTML 文件无法读取本地 JAR 文件。要查看真实内部结构，您必须通过本地 Web 服务器提供服务（例如，在目录中运行 `python -m http.server` 并打开 `http://localhost:8000`），或者直接将此页面部署到 GitHub Pages 也可以完美运行。',
-                faq_2_q: '为什么查看器显示 .class 文件的十六进制代码？', faq_2_a: 'KBox Obfuscator 作用于编译后的 Java `.class` 字节码。由于查看器完全在您的浏览器中运行，无法实时反编译回 Java 源代码。因此，我们显示原始的十六进制字节码，这正是 JAR 包含的内容。您可以清晰地看到混淆后的结构和加密数据块。',
+                faq_2_q: '为什么查看器显示 .class 文件的十六进制代码？', faq_2_a: 'KBox Obfuscator 作用于编译后的 Java `.class` 字节码。查看器会尝试直接解析其结构定义和方法签名。如果某个 class 被重度加密或结构被 KBox 故意破坏，则会回退到原始的十六进制字节码以展示 JAR 包含的真实内容。您可以清晰地看到混淆后的结构和加密数据块。',
                 faq_3_q: 'KBox 保护会影响程序性能吗？', faq_3_a: '⚠️ 开启代码虚拟化重大性能开销警告：可能对于原产物有 2147483647 倍的运行速度减免。由于原生解密和 VMP 初始化，类加载期间会有性能开销。然而，JNIC 保护的方法通常比解释型字节码运行得更快。强烈建议仅将其应用于关键安全检查，而不是热循环。',
                 faq_4_q: '我可以在商业项目中使用免费版吗？', faq_4_a: '不可以。根据自定义许可，任何直接或间接的商业使用（包括销售集成本项目的软件，或依托本项目盈利的产品/游戏）都需要联系开发者支付不少于 500 美元的商业许可费。免费版和当前的 Pro 版都明确禁止未经授权的商业使用。',
                 faq_5_q: '混淆后的程序还能运行吗？', faq_5_a: '⚠️ 严重警告：我们完全不保证任何混淆产物可用。由于 JNIC、VMP 和 BrainFuck 转换的极端性质，产物可能只能保护 Helloworld 级别的程序而不崩溃。使用风险自负。',
@@ -579,7 +579,7 @@
                 footer_note: '自定义许可：源码可用 + 付费商用。商业使用需联系作者支付许可费。',
                 err_cors: '错误: 无法加载 JAR 文件。<br>1. 本地打开请使用 Web 服务器 (如 `python -m http.server`)。<br>2. 部署到 GitHub Pages 可完美运行。<br>3. 请确保 Helloworld.jar 和 Helloworld-obf.jar 位于同级目录。',
                 err_404: '错误: 找不到文件。请确保 [FILE] 存在于同级目录中。',
-                hex_warn: '// 浏览器无法直接反编译 .class 文件。<br>// 以下为真实的字节码十六进制数据，可直观看到混淆与加密后的结构：',
+                hex_warn: '// 此 class 文件结构异常或已被 KBox 底层加密/破坏，无法反编译为可读代码。<br>// 以下为部分字节码十六进制数据，仅供底层分析参考：',
                 decoy_warn: "// 这是一个由 KBox 反编译诱饵链生成的诱饵文件。\n// 为防止浏览器解析爆炸，已在此安全过滤并停止深度读取。"
             },
             en: {
@@ -618,7 +618,7 @@
                 price_2_btn: 'Coming Soon',
                 faq_title: 'Frequently Asked Questions', faq_sub: 'Everything you need to know about KBox Obfuscator',
                 faq_1_q: 'Why does the online viewer show an error when opened locally?', faq_1_a: 'Due to browser security policies (CORS), HTML files opened directly via `file://` protocol cannot read local JAR files. To view the real internal structure, you must serve the folder via a local web server (e.g., run `python -m http.server` in the directory and open `http://localhost:8000`), or simply deploy this page to GitHub Pages which works perfectly.',
-                faq_2_q: 'Why does the viewer show hexadecimal code for .class files?', faq_2_a: 'KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it cannot perform real-time decompilation back to Java source code. Therefore, we display the raw hexadecimal bytecode, which is exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.',
+                faq_2_q: 'Why does the viewer show hexadecimal code for .class files?', faq_2_a: 'KBox Obfuscator operates on compiled Java `.class` bytecode. The viewer attempts to parse its structure and method signatures directly. If a class is heavily encrypted or its structure is intentionally destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.',
                 faq_3_q: 'Does KBox protection affect program performance?', faq_3_a: '⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.',
                 faq_4_q: 'Can I use the free version for my commercial project?', faq_4_a: 'No. According to the custom license, any direct or indirect commercial use (including selling software that integrates this project, or products/games that rely on this project for profit) requires contacting the developer to pay a commercial license fee of no less than $500. Both the free and current Pro versions explicitly prohibit unauthorized commercial use.',
                 faq_5_q: 'Will the obfuscated program still run?', faq_5_a: '⚠️ Severe Warning: We absolutely DO NOT guarantee that any obfuscated artifact will be usable. Due to the extreme nature of JNIC, VMP, and BrainFuck transformations, the output may only be capable of protecting a simple "Helloworld" program without breaking. Use at your own risk.',
@@ -629,7 +629,7 @@
                 footer_note: 'Custom license: Source available + Paid commercial use. Commercial use requires contacting the author.',
                 err_cors: 'Error: Cannot load JAR files.<br>1. Use a local web server (e.g., `python -m http.server`).<br>2. Deploying to GitHub Pages works perfectly.<br>3. Ensure Helloworld.jar and Helloworld-obf.jar are in the same directory.',
                 err_404: 'Error: File not found. Please ensure [FILE] exists in the same directory.',
-                hex_warn: '// Browser cannot decompile .class files directly.<br>// Below is the real bytecode hexadecimal data, showing the obfuscated and encrypted structure:',
+                hex_warn: '// This class file has an abnormal structure or has been encrypted/destroyed by KBox at the low-level, making it un-decompilable.<br>// Below is partial bytecode hexadecimal data for underlying analysis reference only:',
                 decoy_warn: "// This is a decoy file generated by KBox Anti-Decompiler chain.\n// It has been filtered here to prevent browser crashes and stop deep reading."
             }
         };
@@ -882,11 +882,9 @@
                 const file = zip.files[filename];
                 if (file.dir) return;
 
-                // 排除 _KboxAntiDec_chain 诱饵文件，不显示在文件树中
+                // 排除 _KboxAntiDec_chain 诱饵文件
                 const shortName = filename.split('/').pop();
-                if (shortName.startsWith('_KboxAntiDec_chain')) {
-                    return; 
-                }
+                if (shortName.startsWith('_KboxAntiDec_chain')) return; 
 
                 const item = document.createElement('div');
                 item.className = 'file-item';
@@ -908,131 +906,196 @@
             });
         }
 
-        // 简单的 Java Class 字节码解析器，模拟在线反编译
+        // Java Class 字节码解析器与反汇编引擎
         function decompileClass(uint8array) {
-            const bytes = uint8array;
-            let pos = 0;
-            const u1 = () => bytes[pos++];
-            const u2 = () => (u1() << 8) | u1();
-            const u4 = () => (u2() << 16) | u2();
-            
-            const magic = u4();
-            if (magic !== 0xCAFEBABE) return null;
-            
-            u2(); u2(); // minor, major
-            
-            const cpCount = u2();
-            const cp = [null];
-            
-            for (let i = 1; i < cpCount; i++) {
-                const tag = u1();
-                switch(tag) {
-                    case 1: // Utf8
-                        const len = u2();
-                        let str = '';
-                        for(let j=0; j<len; j++) str += String.fromCharCode(u1());
-                        cp[i] = { type: 'Utf8', value: str };
-                        break;
-                    case 3: case 4: u4(); cp[i] = {}; break;
-                    case 5: case 6: u4(); u4(); cp[i] = {}; i++; break;
-                    case 7: cp[i] = { type: 'Class', nameIndex: u2() }; break;
-                    case 8: u2(); cp[i] = {}; break;
-                    case 9: case 10: case 11: u2(); u2(); cp[i] = {}; break;
-                    case 12: cp[i] = { type: 'NameAndType', nameIndex: u2(), descIndex: u2() }; break;
-                    case 15: u1(); u2(); cp[i] = {}; break;
-                    case 16: u2(); cp[i] = {}; break;
-                    case 17: case 18: u2(); u2(); cp[i] = {}; break;
-                    case 19: case 20: u2(); cp[i] = {}; break;
-                    default: return null;
-                }
-            }
-            
-            const getUtf8 = (index) => cp[index] && cp[index].type === 'Utf8' ? cp[index].value : null;
-            const getClassName = (index) => {
-                const c = cp[index];
-                if (c && c.type === 'Class') return getUtf8(c.nameIndex)?.replace(/\//g, '.');
-                return null;
-            };
-            
-            u2(); // access flags
-            const thisClass = getClassName(u2());
-            const superClass = getClassName(u2());
-            
-            const interfacesCount = u2();
-            const interfaces = [];
-            for(let i=0; i<interfacesCount; i++) interfaces.push(getClassName(u2()));
-            
-            const parseAttributes = () => {
-                const attrCount = u2();
-                for(let i=0; i<attrCount; i++) {
-                    u2();
-                    const len = u4();
-                    pos += len;
-                }
-            };
-            
-            const fieldsCount = u2();
-            const fields = [];
-            for(let i=0; i<fieldsCount; i++) {
-                u2();
-                const name = getUtf8(u2());
-                const desc = getUtf8(u2());
-                fields.push({ name, desc });
-                parseAttributes();
-            }
-            
-            const methodsCount = u2();
-            const methods = [];
-            for(let i=0; i<methodsCount; i++) {
-                u2();
-                const name = getUtf8(u2());
-                const desc = getUtf8(u2());
-                methods.push({ name, desc });
-                parseAttributes();
-            }
-            
-            let pkg = '';
-            let cls = thisClass || 'Unknown';
-            if (cls.includes('.')) {
-                const lastDot = cls.lastIndexOf('.');
-                pkg = `package ${cls.substring(0, lastDot)};\n\n`;
-                cls = cls.substring(lastDot + 1);
-            }
-            
-            let code = `// Decompiled by KBox Online Viewer (Structural View)\n`;
-            code += `// Source: .class bytecode parsing\n\n`;
-            code += pkg;
-            code += `public class ${cls}`;
-            if (superClass && superClass !== 'java.lang.Object') code += ` extends ${superClass}`;
-            if (interfaces.length > 0) code += ` implements ${interfaces.join(', ')}`;
-            code += ` {\n\n`;
-            
-            if (fields.length > 0) {
-                code += `    // Fields\n`;
-                fields.forEach(f => code += `    ${f.desc} ${f.name};\n`);
-                code += `\n`;
-            }
-            
-            if (methods.length > 0) {
-                code += `    // Methods\n`;
-                methods.forEach(m => {
-                    const match = m.desc.match(/\((.*)\)(.*)/);
-                    if (match) {
-                        const parseType = (t) => t.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]');
-                        const retType = parseType(match[2]);
-                        const argsType = match[1] ? match[1].split(';').filter(Boolean).map(parseType).join(', ') : '';
-                        
-                        if (m.name === '<init>') code += `    ${cls}(${argsType});\n`;
-                        else if (m.name === '<clinit>') code += `    static {};\n`;
-                        else code += `    ${retType} ${m.name}(${argsType});\n`;
-                    } else {
-                        code += `    void ${m.name}();\n`;
+            try {
+                const bytes = uint8array;
+                let pos = 0;
+                const u1 = () => bytes[pos++];
+                const u2 = () => (u1() << 8) | u1();
+                const u4 = () => (u2() << 16) | u2();
+                
+                const magic = u4();
+                if (magic !== 0xCAFEBABE) return null;
+                
+                u2(); u2(); // minor, major
+                const cpCount = u2();
+                const cp = [null];
+                
+                for (let i = 1; i < cpCount; i++) {
+                    const tag = u1();
+                    switch(tag) {
+                        case 1: // Utf8
+                            const len = u2();
+                            let str = '';
+                            for(let j=0; j<len; j++) str += String.fromCharCode(u1());
+                            cp[i] = { type: 'Utf8', value: str };
+                            break;
+                        case 3: case 4: u4(); cp[i] = {}; break;
+                        case 5: case 6: u4(); u4(); cp[i] = {}; i++; break;
+                        case 7: cp[i] = { type: 'Class', nameIndex: u2() }; break;
+                        case 8: cp[i] = { type: 'String', stringIndex: u2() }; break;
+                        case 9: cp[i] = { type: 'Fieldref', classIndex: u2(), natIndex: u2() }; break;
+                        case 10: cp[i] = { type: 'Methodref', classIndex: u2(), natIndex: u2() }; break;
+                        case 11: cp[i] = { type: 'InterfaceMethodref', classIndex: u2(), natIndex: u2() }; break;
+                        case 12: cp[i] = { type: 'NameAndType', nameIndex: u2(), descIndex: u2() }; break;
+                        case 15: u1(); u2(); cp[i] = {}; break;
+                        case 16: u2(); cp[i] = {}; break;
+                        case 17: case 18: u2(); u2(); cp[i] = {}; break;
+                        case 19: case 20: u2(); cp[i] = {}; break;
+                        default: return null;
                     }
-                });
+                }
+                
+                const getUtf8 = (index) => cp[index] && cp[index].type === 'Utf8' ? cp[index].value : null;
+                const getClassName = (index) => {
+                    const c = cp[index];
+                    if (c && c.type === 'Class') return getUtf8(c.nameIndex)?.replace(/\//g, '.');
+                    return null;
+                };
+                const getRef = (index) => {
+                    const ref = cp[index];
+                    if (!ref) return null;
+                    const nat = cp[ref.natIndex];
+                    if (!nat) return null;
+                    return {
+                        className: getClassName(ref.classIndex),
+                        name: getUtf8(nat.nameIndex),
+                        desc: getUtf8(nat.descIndex)
+                    };
+                };
+                const parseDesc = (desc) => desc.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]');
+
+                u2(); // access flags
+                const thisClass = getClassName(u2());
+                const superClass = getClassName(u2());
+                
+                const interfacesCount = u2();
+                const interfaces = [];
+                for(let i=0; i<interfacesCount; i++) interfaces.push(getClassName(u2()));
+                
+                const parseAttributes = () => {
+                    const attrCount = u2();
+                    const attrs = [];
+                    for(let i=0; i<attrCount; i++) {
+                        const name = getUtf8(u2());
+                        const len = u4();
+                        attrs.push({ name, start: pos, len });
+                        pos += len;
+                    }
+                    return attrs;
+                };
+                
+                const fieldsCount = u2();
+                const fields = [];
+                for(let i=0; i<fieldsCount; i++) {
+                    u2();
+                    fields.push({ name: getUtf8(u2()), desc: getUtf8(u2()) });
+                    parseAttributes();
+                }
+                
+                const methodsCount = u2();
+                const methods = [];
+                for(let i=0; i<methodsCount; i++) {
+                    u2();
+                    const name = getUtf8(u2());
+                    const desc = getUtf8(u2());
+                    const attrs = parseAttributes();
+                    methods.push({ name, desc, attrs });
+                }
+                
+                let pkg = '';
+                let cls = thisClass || 'Unknown';
+                if (cls.includes('.')) {
+                    const lastDot = cls.lastIndexOf('.');
+                    pkg = `package ${cls.substring(0, lastDot)};\n\n`;
+                    cls = cls.substring(lastDot + 1);
+                }
+                
+                let code = `// Decompiled by KBox Online Viewer\n`;
+                code += `// Warning: This is a structural & bytecode representation, not exact source.\n\n`;
+                code += pkg;
+                code += `public class ${cls}`;
+                if (superClass && superClass !== 'java.lang.Object') code += ` extends ${superClass}`;
+                if (interfaces.length > 0) code += ` implements ${interfaces.join(', ')}`;
+                code += ` {\n\n`;
+                
+                if (fields.length > 0) {
+                    code += `    // Fields\n`;
+                    fields.forEach(f => code += `    ${parseDesc(f.desc)} ${f.name};\n`);
+                    code += `\n`;
+                }
+                
+                if (methods.length > 0) {
+                    code += `    // Methods\n`;
+                    methods.forEach(m => {
+                        const match = m.desc.match(/\((.*)\)(.*)/);
+                        if (match) {
+                            const retType = parseDesc(match[2]);
+                            const argsType = match[1] ? match[1].split(';').filter(Boolean).map(parseDesc).join(', ') : '';
+                            
+                            if (m.name === '<init>') code += `    public ${cls}(${argsType})`;
+                            else if (m.name === '<clinit>') code += `    static`;
+                            else code += `    public ${retType} ${m.name}(${argsType})`;
+                            
+                            // 查找 Code 属性
+                            const codeAttr = m.attrs.find(a => a.name === 'Code');
+                            if (codeAttr) {
+                                code += ` {\n`;
+                                const startPos = codeAttr.start;
+                                pos = startPos + 2; // max_stack
+                                pos += 2; // max_locals
+                                const codeLen = u4();
+                                const codeBytes = bytes.slice(pos, pos + codeLen);
+                                
+                                // 简单反汇编循环
+                                let cPos = 0;
+                                const cu1 = () => codeBytes[cPos++];
+                                const cu2 = () => (cu1() << 8) | cu1();
+                                while(cPos < codeLen) {
+                                    const op = cu1();
+                                    let instr = `        // ${cPos-1}: `;
+                                    switch(op) {
+                                        case 0x12: // ldc
+                                            instr += `ldc ${getUtf8(cp[cu1()].stringIndex) || cp[cu1()]}`;
+                                            break;
+                                        case 0xb2: // getstatic
+                                        case 0xb3: // putstatic
+                                        case 0xb4: // getfield
+                                        case 0xb5: // putfield
+                                            const fref = getRef(cu2());
+                                            instr += `${['getstatic','putstatic','getfield','putfield'][op-0xb2]} ${fref.className}.${fref.name}`;
+                                            break;
+                                        case 0xb6: // invokevirtual
+                                        case 0xb7: // invokespecial
+                                        case 0xb8: // invokestatic
+                                            const mref = getRef(cu2());
+                                            instr += `${['invokevirtual','invokespecial','invokestatic'][op-0xb6]} ${mref.className}.${mref.name}(${parseDesc(mref.desc.match(/\((.*)\)/)[1])})`;
+                                            break;
+                                        case 0xb1: instr += `return`; break;
+                                        case 0xb2: instr += `getstatic`; cu2(); break;
+                                        default:
+                                            instr += `opcode_0x${op.toString(16)}`;
+                                            break;
+                                    }
+                                    code += instr + `\n`;
+                                }
+                                code += `    }\n\n`;
+                            } else {
+                                code += `;\n`;
+                            }
+                        } else {
+                            code += `    void ${m.name}();\n`;
+                        }
+                    });
+                }
+                
+                code += `\n}\n`;
+                return code;
+            } catch (e) {
+                console.error("Decompile error:", e);
+                return null;
             }
-            
-            code += `\n}\n`;
-            return code;
         }
 
         async function displayFile(side, filename) {
