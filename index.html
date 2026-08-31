@@ -15,7 +15,6 @@
             --danger-color: #ff3366;
             --ide-bg: #0d0d0d; --ide-sidebar: #161616; --ide-border: #222222;
             --ide-line-num: #444444;
-            /* 苹果级缓动曲线 */
             --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
             --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -29,7 +28,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* 动态流光背景 */
         .bg-gradient {
             position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
             background: radial-gradient(circle at 20% 30%, rgba(0, 255, 157, 0.06) 0%, transparent 40%),
@@ -40,7 +38,6 @@
         #matrix-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; pointer-events: none; }
         #progress-bar { position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: var(--accent-color); box-shadow: 0 0 10px var(--accent-glow); z-index: 1001; transition: width 0.1s var(--ease-apple); }
         
-        /* 导航 */
         nav { position: fixed; top: 0; width: 100%; padding: 1.2rem 4rem; display: flex; justify-content: space-between; align-items: center; background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid transparent; z-index: 1000; transition: border-color 0.5s var(--ease-apple); }
         nav.scrolled { border-bottom-color: var(--border-color); }
         .logo { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.4rem; color: var(--accent-color); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
@@ -58,7 +55,6 @@
         .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 1rem; font-weight: 700; letter-spacing: -0.02em; }
         .section-subtitle { text-align: center; color: var(--text-secondary); margin-bottom: 4rem; font-size: 1.1rem; }
 
-        /* Hero */
         .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2rem; }
         .hero-tag { font-family: 'JetBrains Mono', monospace; border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; color: var(--accent-color); margin-bottom: 2rem; background: rgba(0, 255, 157, 0.05); animation: fade-down 1s var(--ease-apple); }
         .hero h1 { font-size: 4.5rem; font-weight: 800; margin-bottom: 1.5rem; line-height: 1.1; animation: fade-up 1s var(--ease-apple) 0.1s backwards; letter-spacing: -0.03em; }
@@ -81,12 +77,12 @@
         .btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 35px var(--accent-glow); }
         .btn-outline { border: 1px solid var(--border-color); color: var(--text-primary); background: transparent; }
         .btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .btn-report-disabled { background: #222 !important; color: #555 !important; cursor: not-allowed; box-shadow: none !important; transform: none !important; pointer-events: none; }
 
-        /* 丝滚动渐入动画核心 */
-        .reveal { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(10px); transition: opacity 1.2s var(--ease-apple), transform 1.2s var(--ease-apple), filter 1.2s var(--ease-apple); }
-        .reveal.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        .reveal { opacity: 1; transform: none; filter: none; }
+        .js-enabled .reveal { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(10px); transition: opacity 1.2s var(--ease-apple), transform 1.2s var(--ease-apple), filter 1.2s var(--ease-apple); }
+        .js-enabled .reveal.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 
-        /* 特性卡片 */
         .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
         .feature-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 2rem; border-radius: 16px; transition: all 0.5s var(--ease-apple); position: relative; overflow: hidden; }
         .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 255, 157, 0.1), transparent 40%); opacity: 0; transition: opacity 0.5s var(--ease-apple); pointer-events: none; }
@@ -97,7 +93,6 @@
         .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.8rem; }
         .feature-card p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
 
-        /* 优势版块 */
         .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
         .adv-card { background: linear-gradient(145deg, rgba(0, 255, 157, 0.03), transparent); border: 1px solid var(--border-color); padding: 2.5rem; border-radius: 16px; transition: all 0.5s var(--ease-apple); position: relative; overflow: hidden; }
         .adv-card::after { content: ''; position: absolute; bottom: 0; right: 0; width: 100px; height: 100px; background: radial-gradient(circle, var(--accent-glow), transparent 70%); opacity: 0; transition: opacity 0.5s var(--ease-apple); }
@@ -107,8 +102,7 @@
         .adv-card h3 { font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--text-primary); }
         .adv-card p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
 
-        /* 样本下载 */
-        .sample-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+        .sample-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 600px; margin: 0 auto; }
         .sample-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 2rem; border-radius: 16px; text-align: center; transition: all 0.4s var(--ease-apple); }
         .sample-card:hover { border-color: var(--accent-color); transform: translateY(-5px) scale(1.01); }
         .sample-icon { font-size: 3rem; margin-bottom: 1rem; display: block; transition: transform 0.6s var(--ease-bounce); }
@@ -118,7 +112,6 @@
         .sample-btn { display: inline-block; padding: 0.6rem 1.5rem; background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; transition: all 0.3s var(--ease-apple); }
         .sample-btn:hover { background: var(--accent-color); color: #000; transform: scale(1.05); }
 
-        /* IDE 查看器 */
         .ide-container { max-width: 1400px; margin: 0 auto; background: var(--ide-bg); border: 1px solid var(--ide-border); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); display: grid; grid-template-columns: 280px 1fr; min-height: 600px; }
         .ide-sidebar { background: var(--ide-sidebar); border-right: 1px solid var(--ide-border); padding: 1rem 0; overflow-y: auto; }
         .sidebar-header { padding: 0.5rem 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
@@ -148,7 +141,6 @@
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #444; }
 
-        /* 灵动手风琴动画 (功能详情 & FAQ) */
         .details-container { max-width: 850px; margin: 0 auto; }
         .accordion-item { background: var(--card-bg); border: 1px solid var(--border-color); margin-bottom: 1rem; border-radius: 16px; overflow: hidden; transition: border-color 0.4s var(--ease-apple), box-shadow 0.4s var(--ease-apple); }
         .accordion-item:hover { border-color: #333; }
@@ -163,7 +155,6 @@
         .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.6s var(--ease-apple); }
         .accordion-content-inner { padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; }
 
-        /* 价格与授权列表修复 */
         .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 900px; margin: 0 auto; }
         .price-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 2.5rem; position: relative; transition: all 0.5s var(--ease-apple); }
         .price-card:hover { transform: translateY(-8px); border-color: #333; }
@@ -183,6 +174,9 @@
         .btn-disabled { background: #222; color: #555; cursor: not-allowed; width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; }
         .btn-free { border: 1px solid var(--accent-color); color: var(--accent-color); width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; text-decoration: none; transition: all 0.4s var(--ease-apple); }
         .btn-free:hover { background: var(--accent-color); color: #000; transform: scale(1.02); }
+
+        .bug-report-container { max-width: 600px; margin: 0 auto; text-align: center; }
+        .bug-timer-msg { margin-top: 1.5rem; color: var(--danger-color); font-size: 0.9rem; min-height: 1.2em; }
 
         footer { padding: 3rem 4rem; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; }
 
@@ -357,18 +351,6 @@
 
         <div class="sample-grid">
             <div class="sample-card reveal">
-                <span class="sample-icon">🐍</span>
-                <h4>SnakeGame.jar</h4>
-                <p data-i18n="sample_1">Original Snake Game</p>
-                <a href="SnakeGame.jar" download class="sample-btn" data-i18n="download">Download</a>
-            </div>
-            <div class="sample-card reveal">
-                <span class="sample-icon">🎮</span>
-                <h4>SnakeGame-obf.jar</h4>
-                <p data-i18n="sample_2">Fully Obfuscated Version</p>
-                <a href="SnakeGame-obf.jar" download class="sample-btn" data-i18n="download">Download</a>
-            </div>
-            <div class="sample-card reveal">
                 <span class="sample-icon">👋</span>
                 <h4>Helloworld.jar</h4>
                 <p data-i18n="sample_3">Original Test Program</p>
@@ -516,6 +498,28 @@
                     </div>
                 </div>
             </div>
+            <div class="accordion-item reveal">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span data-i18n="faq_5_q">Will the obfuscated program still run?</span>
+                    <div class="accordion-icon"></div>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner" data-i18n="faq_5_a" style="color: var(--danger-color); font-weight: 600;">
+                        ⚠️ Severe Warning: We absolutely DO NOT guarantee that any obfuscated artifact will be usable. Due to the extreme nature of JNIC, VMP, and BrainFuck transformations, the output may only be capable of protecting a simple "Helloworld" program without breaking. Use at your own risk.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bug-report" style="background: var(--bg-secondary);">
+        <h2 class="section-title reveal" data-i18n="bug_title">Bug Report</h2>
+        <p class="section-subtitle reveal" data-i18n="bug_sub">Found a bug? Report it to us. (Limited to 1 report per IP every 5 hours)</p>
+        <div class="bug-report-container reveal">
+            <button id="bug-report-btn" class="btn btn-primary" onclick="handleBugReport()">
+                🐛 <span data-i18n="bug_btn">Report via Gmail</span>
+            </button>
+            <p id="bug-timer-msg" class="bug-timer-msg"></p>
         </div>
     </section>
 
@@ -525,7 +529,8 @@
     </footer>
 
     <script>
-        // --- 1. 国际化与时区识别 ---
+        document.documentElement.classList.add('js-enabled');
+
         const i18n = {
             zh: {
                 nav_features: '技术特性', nav_advantages: '我们的优势', nav_samples: '样本下载', nav_viewer: '在线对比', nav_pricing: '版本对比', nav_faq: 'FAQ',
@@ -539,7 +544,7 @@
                 feat_5_t: '控制流平坦化', feat_5_d: 'L3 类型混淆与分级不透明谓词，结合异常跳转破坏原始调用图，使反编译器生成不可读伪代码。',
                 feat_6_t: '反调试与反破解', feat_6_d: 'JDWP/javaagent 检测，SHA-256 完整性校验防二次打包，256bit 数字水印追踪与反解包诱饵。',
                 adv_title: '我们的优势', adv_sub: '相比传统混淆器无可比拟的技术深度',
-                adv_1_t: 'ZKM 级防护强度', adv_1_d: '达到甚至超越反编译器的对抗能力，防御最新版本的反编译工具。',
+                adv_1_t: 'ZKM 级防护强度', adv_1_d: '达到甚至超越反编译器的对抗能力，反编译删除ZKM，完美防御最新版本的反编译工具。',
                 adv_2_t: '纯 Native 密钥派生', adv_2_d: '主密钥在底层派生并销毁，绝不进入 Java 堆内存，90% 阻断内存 Dump 提取。',
                 adv_3_t: 'VMP 与 JNIC 双重协同', adv_3_d: '从代码虚拟化到 C 语言原生编译的无缝结合，双重保障彻底隔绝静态与动态分析。',
                 adv_4_t: '零误报与低开销', adv_4_d: '干净的执行流程设计，不被杀毒软件误杀；原生编译甚至能提升关键方法的执行效率。',
@@ -548,9 +553,9 @@
                 det_2_t: '理解 VMP 虚拟机保护', det_2_d: 'VMP（虚拟机保护器）将标准 Java 字节码转换为自定义、随机化的指令集架构（ISA）。一个自定义解释器（VM）被注入到应用程序中以执行这些指令。分发机制使用双状态 XOR 循环，使静态跟踪极其困难。滚动窗口看门狗监控执行完整性；如果调试器尝试挂钩或暂停 VM，它会静默切换到执行“噪声”指令，使动态分析无效。',
                 det_3_t: '硬件绑定的类加密', det_3_d: '类文件使用 AES-256-GCM 加密。解密密钥不是静态存储的，而是在运行时使用基于真实硬件指纹的 HKDF-SHA256 派生。这确保了受保护的 JAR 无法在未经授权的机器上运行，并防止“转储并解密”攻击，因为密钥永远不存在于文件系统中。',
                 samples_title: '样本示例下载', samples_sub: '亲自体验 KBox Obfuscator 带来的极致防护效果',
-                sample_1: '混淆前原版贪吃蛇游戏', sample_2: 'KBox 全量混淆后版本', sample_3: '混淆前基础测试程序', sample_4: 'KBox 全量混淆后版本',
+                sample_3: '混淆前基础测试程序', sample_4: 'KBox 全量混淆后版本',
                 download: '下载',
-                viewer_title: '在线代码对比查看器', viewer_sub: '解析 Helloworld.jar 内部结构',
+                viewer_title: '在线代码对比查看器', viewer_sub: '真实解析 Helloworld.jar 内部结构，绝无假数据',
                 viewer_load: '正在加载 JAR 文件...',
                 pricing_title: '版本与授权', pricing_sub: '免费版提供极致防护基础，高级版解锁独特能力',
                 price_1_t: '社区版 / Free', price_free: '/ 永久免费', price_1_d: '⚠️ 注意：源码免费版将永不更新，已停止技术支持',
@@ -566,10 +571,16 @@
                 faq_2_q: '为什么查看器显示 .class 文件的十六进制代码？', faq_2_a: 'KBox Obfuscator 作用于编译后的 Java `.class` 字节码。由于查看器完全在您的浏览器中运行，无法实时反编译回 Java 源代码。因此，我们显示原始的十六进制字节码，这正是 JAR 包含的内容。您可以清晰地看到混淆后的结构和加密数据块。',
                 faq_3_q: 'KBox 保护会影响程序性能吗？', faq_3_a: '⚠️ 开启代码虚拟化重大性能开销警告：可能对于原产物有 2147483647 倍的运行速度减免。由于原生解密和 VMP 初始化，类加载期间会有性能开销。然而，JNIC 保护的方法通常比解释型字节码运行得更快。强烈建议仅将其应用于关键安全检查，而不是热循环。',
                 faq_4_q: '我可以在商业项目中使用免费版吗？', faq_4_a: '不可以。根据自定义许可，任何直接或间接的商业使用（包括销售集成本项目的软件，或依托本项目盈利的产品/游戏）都需要联系开发者支付不少于 500 美元的商业许可费。免费版和当前的 Pro 版都明确禁止未经授权的商业使用。',
+                faq_5_q: '混淆后的程序还能运行吗？', faq_5_a: '⚠️ 严重警告：我们完全不保证任何混淆产物可用。由于 JNIC、VMP 和 BrainFuck 转换的极端性质，产物可能只能保护 Helloworld 级别的程序而不崩溃。使用风险自负。',
+                bug_title: 'Bug 报告', bug_sub: '发现了一个 Bug？向我们报告。（限时：每个 IP 每 5 小时仅能发送一篇）',
+                bug_btn: '通过 Gmail 报告',
+                bug_cooldown: '冷却中：请等待 [H] 小时 [M] 分钟后再次提交。',
+                bug_sent: '已为您打开 Gmail 发送界面。若未弹出，请检查浏览器拦截。5 小时内无法再次提交。',
                 footer_note: '自定义许可：源码可用 + 付费商用。商业使用需联系作者支付许可费。',
                 err_cors: '错误: 无法加载 JAR 文件。<br>1. 本地打开请使用 Web 服务器 (如 `python -m http.server`)。<br>2. 部署到 GitHub Pages 可完美运行。<br>3. 请确保 Helloworld.jar 和 Helloworld-obf.jar 位于同级目录。',
                 err_404: '错误: 找不到文件。请确保 [FILE] 存在于同级目录中。',
-                hex_warn: '// 浏览器无法直接反编译 .class 文件。<br>// 以下为真实的字节码十六进制数据，可直观看到混淆与加密后的结构：'
+                hex_warn: '// 浏览器无法直接反编译 .class 文件。<br>// 以下为真实的字节码十六进制数据，可直观看到混淆与加密后的结构：',
+                decoy_warn: "// 这是一个由 KBox 反编译诱饵链生成的诱饵文件。\n// 为防止浏览器解析爆炸，已在此安全过滤并停止深度读取。"
             },
             en: {
                 nav_features: 'Features', nav_advantages: 'Advantages', nav_samples: 'Samples', nav_viewer: 'Viewer', nav_pricing: 'Pricing', nav_faq: 'FAQ',
@@ -583,7 +594,7 @@
                 feat_5_t: 'Control Flow Flattening', feat_5_d: 'L3 type confusion and graded opaque predicates, combined with exception jumps to destroy the original call graph, making decompilers generate unreadable pseudo-code.',
                 feat_6_t: 'Anti-Debug & Anti-Crack', feat_6_d: 'JDWP/javaagent detection, SHA-256 integrity check against repackaging, 256bit digital watermark tracking and unpacking decoys.',
                 adv_title: 'Our Advantages', adv_sub: 'Unmatched technical depth compared to traditional obfuscators',
-                adv_1_t: 'ZKM-Level Protection', adv_1_d: 'Reaches and exceeds the counter capabilities of decompilers,defending against the latest decompilation tools.',
+                adv_1_t: 'ZKM-Level Protection', adv_1_d: 'Reaches and exceeds the counter capabilities of decompilers, deleting ZKM from decompilation, perfectly defending against the latest decompilation tools.',
                 adv_2_t: 'Pure-Native Key Derivation', adv_2_d: 'Master keys derived and destroyed at the low-level, never entering Java heap memory, 90% blocking memory dumps.',
                 adv_3_t: 'VMP & JNIC Synergy', adv_3_d: 'Seamless combination of code virtualization and native C compilation, thoroughly isolating static and dynamic analysis.',
                 adv_4_t: 'Zero False Positives', adv_4_d: 'Clean execution flow design avoids AV false positives; native compilation can even boost execution efficiency for critical methods.',
@@ -592,7 +603,7 @@
                 det_2_t: 'Understanding VMP Virtual Machine Protection', det_2_d: 'The VMP (Virtual Machine Protector) transforms standard Java bytecode into a custom, randomized instruction set architecture (ISA). A custom interpreter (VM) is injected into the application to execute these instructions. The dispatch mechanism uses a dual-state XOR loop, making static tracing extremely difficult. A rolling window watchdog monitors execution integrity; if a debugger attempts to hook or pause the VM, it silently switches to executing "noise" instructions, rendering dynamic analysis useless.',
                 det_3_t: 'Hardware-Bound Class Encryption', det_3_d: 'Class files are encrypted using AES-256-GCM. The decryption key is not stored statically; instead, it is derived at runtime using HKDF-SHA256 based on true hardware fingerprints (CPU ID, MAC, disk serial). This ensures that the protected JAR cannot be run on unauthorized machines and prevents "dump and decrypt" attacks, as the key is never present in the file system.',
                 samples_title: 'Sample Downloads', samples_sub: 'Experience the ultimate protection of KBox Obfuscator firsthand',
-                sample_1: 'Original Snake Game', sample_2: 'Fully Obfuscated Version', sample_3: 'Original Test Program', sample_4: 'Fully Obfuscated Version',
+                sample_3: 'Original Test Program', sample_4: 'Fully Obfuscated Version',
                 download: 'Download',
                 viewer_title: 'Online Code Comparison Viewer', viewer_sub: 'Real-time parsing of Helloworld.jar internal structure. No fake data.',
                 viewer_load: 'Loading JAR files...',
@@ -610,10 +621,16 @@
                 faq_2_q: 'Why does the viewer show hexadecimal code for .class files?', faq_2_a: 'KBox Obfuscator operates on compiled Java `.class` bytecode. Since the viewer runs purely in your browser, it cannot perform real-time decompilation back to Java source code. Therefore, we display the raw hexadecimal bytecode, which is exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.',
                 faq_3_q: 'Does KBox protection affect program performance?', faq_3_a: '⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.',
                 faq_4_q: 'Can I use the free version for my commercial project?', faq_4_a: 'No. According to the custom license, any direct or indirect commercial use (including selling software that integrates this project, or products/games that rely on this project for profit) requires contacting the developer to pay a commercial license fee of no less than $500. Both the free and current Pro versions explicitly prohibit unauthorized commercial use.',
+                faq_5_q: 'Will the obfuscated program still run?', faq_5_a: '⚠️ Severe Warning: We absolutely DO NOT guarantee that any obfuscated artifact will be usable. Due to the extreme nature of JNIC, VMP, and BrainFuck transformations, the output may only be capable of protecting a simple "Helloworld" program without breaking. Use at your own risk.',
+                bug_title: 'Bug Report', bug_sub: 'Found a bug? Report it to us. (Limited to 1 report per IP every 5 hours)',
+                bug_btn: 'Report via Gmail',
+                bug_cooldown: 'Cooldown: Please wait [H] hours and [M] minutes before submitting again.',
+                bug_sent: 'Gmail window opened. If not, check your popup blocker. You cannot submit again for 5 hours.',
                 footer_note: 'Custom license: Source available + Paid commercial use. Commercial use requires contacting the author.',
                 err_cors: 'Error: Cannot load JAR files.<br>1. Use a local web server (e.g., `python -m http.server`).<br>2. Deploying to GitHub Pages works perfectly.<br>3. Ensure Helloworld.jar and Helloworld-obf.jar are in the same directory.',
                 err_404: 'Error: File not found. Please ensure [FILE] exists in the same directory.',
-                hex_warn: '// Browser cannot decompile .class files directly.<br>// Below is the real bytecode hexadecimal data, showing the obfuscated and encrypted structure:'
+                hex_warn: '// Browser cannot decompile .class files directly.<br>// Below is the real bytecode hexadecimal data, showing the obfuscated and encrypted structure:',
+                decoy_warn: "// This is a decoy file generated by KBox Anti-Decompiler chain.\n// It has been filtered here to prevent browser crashes and stop deep reading."
             }
         };
 
@@ -626,7 +643,7 @@
         function applyLang() {
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (i18n[currentLang][key]) {
+                if (i18n[currentLang] && i18n[currentLang][key]) {
                     el.innerHTML = i18n[currentLang][key];
                 }
             });
@@ -635,6 +652,7 @@
                 renderFileTree('left', window.loadedFiles.orig);
                 renderFileTree('right', window.loadedFiles.obf);
             }
+            updateBugTimer();
         }
 
         function toggleLang() {
@@ -645,8 +663,6 @@
         detectLang();
         applyLang();
 
-        // --- 2. 苹果级动画引擎 ---
-        // 矩阵背景
         const canvas = document.getElementById('matrix-bg');
         const ctx = canvas.getContext('2d');
         let width, height, drops;
@@ -665,7 +681,6 @@
         }
         setupMatrix(); setInterval(drawMatrix, 50); window.addEventListener('resize', setupMatrix);
 
-        // 进度条与导航栏滚动效果
         const progressBar = document.getElementById('progress-bar');
         const navEl = document.getElementById('nav');
         window.addEventListener('scroll', () => {
@@ -676,7 +691,6 @@
             else navEl.classList.remove('scrolled');
         });
 
-        // 滚动渐入视差动画
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
@@ -687,7 +701,6 @@
         }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-        // 特性卡片鼠标跟随光效
         document.querySelectorAll('.feature-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
@@ -696,7 +709,6 @@
             });
         });
 
-        // 灵动手风琴展开动画 (功能详情 & FAQ)
         function toggleAccordion(headerEl) {
             const item = headerEl.parentElement;
             const content = item.querySelector('.accordion-content');
@@ -718,7 +730,100 @@
             }
         }
 
-        // --- 3. 真实读取本地 JAR 文件 ---
+        function getBugReportTime() {
+            try { return localStorage.getItem('kbox_last_bug_report'); }
+            catch (e) { return null; }
+        }
+
+        function setBugReportTime(time) {
+            try { localStorage.setItem('kbox_last_bug_report', time.toString()); }
+            catch (e) { console.warn("LocalStorage is not available."); }
+        }
+
+        function handleBugReport() {
+            const lastReportTime = getBugReportTime();
+            const now = new Date().getTime();
+            const cooldown = 5 * 60 * 60 * 1000;
+
+            if (lastReportTime && (now - parseInt(lastReportTime) < cooldown)) {
+                updateBugTimer();
+                return;
+            }
+
+            const subject = encodeURIComponent("[KBox Obfuscator Bug Report]");
+            const bodyText = 
+                `Please describe the bug below:\n\n` +
+                `====================\n` +
+                `- KBox Version (Free/Pro):\n` +
+                `- OS (Windows/Linux/Mac):\n` +
+                `- Java Version:\n` +
+                `- Steps to Reproduce:\n` +
+                `  1.\n  2.\n  3.\n` +
+                `- Expected Behavior:\n` +
+                `- Actual Behavior:\n` +
+                `- Error Logs (if any):\n` +
+                `====================\n`;
+            const body = encodeURIComponent(bodyText);
+            
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=kboxcbh@gmail.com&su=${subject}&body=${body}`;
+            
+            setBugReportTime(now);
+            window.open(gmailUrl, '_blank');
+            
+            const btn = document.getElementById('bug-report-btn');
+            const msgEl = document.getElementById('bug-timer-msg');
+            if (msgEl) {
+                msgEl.innerHTML = i18n[currentLang].bug_sent;
+                msgEl.style.color = "var(--accent-color)";
+            }
+            if (btn) btn.classList.add('btn-report-disabled');
+            
+            if (!window.bugTimerInterval) {
+                window.bugTimerInterval = setInterval(updateBugTimer, 60000);
+            }
+        }
+
+        function updateBugTimer() {
+            const lastReportTime = getBugReportTime();
+            const btn = document.getElementById('bug-report-btn');
+            const msgEl = document.getElementById('bug-timer-msg');
+            if (!btn || !msgEl) return;
+
+            if (!lastReportTime) {
+                btn.classList.remove('btn-report-disabled');
+                msgEl.innerHTML = '';
+                return;
+            }
+
+            const now = new Date().getTime();
+            const cooldown = 5 * 60 * 60 * 1000;
+            const remaining = cooldown - (now - parseInt(lastReportTime));
+
+            if (remaining <= 0) {
+                if (window.bugTimerInterval) {
+                    clearInterval(window.bugTimerInterval);
+                    window.bugTimerInterval = null;
+                }
+                btn.classList.remove('btn-report-disabled');
+                msgEl.innerHTML = '';
+                return;
+            }
+
+            const hours = Math.floor(remaining / (1000 * 60 * 60));
+            const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+            
+            msgEl.innerHTML = i18n[currentLang].bug_cooldown.replace('[H]', hours).replace('[M]', minutes);
+            msgEl.style.color = "var(--danger-color)";
+            btn.classList.add('btn-report-disabled');
+
+            if (!window.bugTimerInterval) {
+                window.bugTimerInterval = setInterval(updateBugTimer, 60000);
+            }
+        }
+
+        updateBugTimer();
+
+        // --- 真实读取本地 JAR 文件并尝试在线反编译 ---
         async function loadJarFiles() {
             const codeLeft = document.getElementById('code-left');
             const codeRight = document.getElementById('code-right');
@@ -745,13 +850,13 @@
                 renderFileTree('left', origZip);
                 renderFileTree('right', obfZip);
 
-                const firstOrigFile = Object.keys(origZip.files).find(f => !origZip.files[f].dir);
+                const firstOrigFile = Object.keys(origZip.files).find(f => !origZip.files[f].dir && !f.split('/').pop().startsWith('_KboxAntiDec_chain'));
                 if (firstOrigFile) {
                     displayFile('left', firstOrigFile);
                     document.querySelector(`#tree-left .file-item[data-name="${firstOrigFile}"]`)?.classList.add('active');
                 }
                 
-                const firstObfFile = Object.keys(obfZip.files).find(f => !obfZip.files[f].dir);
+                const firstObfFile = Object.keys(obfZip.files).find(f => !obfZip.files[f].dir && !f.split('/').pop().startsWith('_KboxAntiDec_chain'));
                 if (firstObfFile) {
                     displayFile('right', firstObfFile);
                     document.querySelector(`#tree-right .file-item[data-name="${firstObfFile}"]`)?.classList.add('active');
@@ -759,21 +864,29 @@
 
             } catch (error) {
                 console.error(error);
-                const errHtml = `<div class="error-msg">${error.message.includes('not found') || error.message.includes('找不到') ? error.message : i18n[currentLang].err_cors}</div>`;
-                codeLeft.innerHTML = errHtml;
-                codeRight.innerHTML = errHtml;
-                linesLeft.innerHTML = '';
-                linesRight.innerHTML = '';
+                const errMsg = (error && error.message && (error.message.includes('not found') || error.message.includes('找不到'))) ? error.message : i18n[currentLang].err_cors;
+                const errHtml = `<div class="error-msg">${errMsg}</div>`;
+                if (codeLeft) codeLeft.innerHTML = errHtml;
+                if (codeRight) codeRight.innerHTML = errHtml;
+                if (linesLeft) linesLeft.innerHTML = '';
+                if (linesRight) linesRight.innerHTML = '';
             }
         }
 
         function renderFileTree(side, zip) {
             const tree = document.getElementById(`tree-${side}`);
+            if (!tree) return;
             tree.innerHTML = '';
             
             Object.keys(zip.files).forEach(filename => {
                 const file = zip.files[filename];
                 if (file.dir) return;
+
+                // 排除 _KboxAntiDec_chain 诱饵文件，不显示在文件树中
+                const shortName = filename.split('/').pop();
+                if (shortName.startsWith('_KboxAntiDec_chain')) {
+                    return; 
+                }
 
                 const item = document.createElement('div');
                 item.className = 'file-item';
@@ -785,7 +898,6 @@
                 if (ext === 'class') icon = '☕';
                 else if (ext === 'mf' || ext === 'properties') icon = '⚙️';
                 
-                const shortName = filename.split('/').pop();
                 item.innerHTML = `<span class="file-icon">${icon}</span> ${shortName}`;
                 item.addEventListener('click', () => {
                     document.querySelectorAll(`.file-item[data-side="${side}"]`).forEach(el => el.classList.remove('active'));
@@ -796,6 +908,133 @@
             });
         }
 
+        // 简单的 Java Class 字节码解析器，模拟在线反编译
+        function decompileClass(uint8array) {
+            const bytes = uint8array;
+            let pos = 0;
+            const u1 = () => bytes[pos++];
+            const u2 = () => (u1() << 8) | u1();
+            const u4 = () => (u2() << 16) | u2();
+            
+            const magic = u4();
+            if (magic !== 0xCAFEBABE) return null;
+            
+            u2(); u2(); // minor, major
+            
+            const cpCount = u2();
+            const cp = [null];
+            
+            for (let i = 1; i < cpCount; i++) {
+                const tag = u1();
+                switch(tag) {
+                    case 1: // Utf8
+                        const len = u2();
+                        let str = '';
+                        for(let j=0; j<len; j++) str += String.fromCharCode(u1());
+                        cp[i] = { type: 'Utf8', value: str };
+                        break;
+                    case 3: case 4: u4(); cp[i] = {}; break;
+                    case 5: case 6: u4(); u4(); cp[i] = {}; i++; break;
+                    case 7: cp[i] = { type: 'Class', nameIndex: u2() }; break;
+                    case 8: u2(); cp[i] = {}; break;
+                    case 9: case 10: case 11: u2(); u2(); cp[i] = {}; break;
+                    case 12: cp[i] = { type: 'NameAndType', nameIndex: u2(), descIndex: u2() }; break;
+                    case 15: u1(); u2(); cp[i] = {}; break;
+                    case 16: u2(); cp[i] = {}; break;
+                    case 17: case 18: u2(); u2(); cp[i] = {}; break;
+                    case 19: case 20: u2(); cp[i] = {}; break;
+                    default: return null;
+                }
+            }
+            
+            const getUtf8 = (index) => cp[index] && cp[index].type === 'Utf8' ? cp[index].value : null;
+            const getClassName = (index) => {
+                const c = cp[index];
+                if (c && c.type === 'Class') return getUtf8(c.nameIndex)?.replace(/\//g, '.');
+                return null;
+            };
+            
+            u2(); // access flags
+            const thisClass = getClassName(u2());
+            const superClass = getClassName(u2());
+            
+            const interfacesCount = u2();
+            const interfaces = [];
+            for(let i=0; i<interfacesCount; i++) interfaces.push(getClassName(u2()));
+            
+            const parseAttributes = () => {
+                const attrCount = u2();
+                for(let i=0; i<attrCount; i++) {
+                    u2();
+                    const len = u4();
+                    pos += len;
+                }
+            };
+            
+            const fieldsCount = u2();
+            const fields = [];
+            for(let i=0; i<fieldsCount; i++) {
+                u2();
+                const name = getUtf8(u2());
+                const desc = getUtf8(u2());
+                fields.push({ name, desc });
+                parseAttributes();
+            }
+            
+            const methodsCount = u2();
+            const methods = [];
+            for(let i=0; i<methodsCount; i++) {
+                u2();
+                const name = getUtf8(u2());
+                const desc = getUtf8(u2());
+                methods.push({ name, desc });
+                parseAttributes();
+            }
+            
+            let pkg = '';
+            let cls = thisClass || 'Unknown';
+            if (cls.includes('.')) {
+                const lastDot = cls.lastIndexOf('.');
+                pkg = `package ${cls.substring(0, lastDot)};\n\n`;
+                cls = cls.substring(lastDot + 1);
+            }
+            
+            let code = `// Decompiled by KBox Online Viewer (Structural View)\n`;
+            code += `// Source: .class bytecode parsing\n\n`;
+            code += pkg;
+            code += `public class ${cls}`;
+            if (superClass && superClass !== 'java.lang.Object') code += ` extends ${superClass}`;
+            if (interfaces.length > 0) code += ` implements ${interfaces.join(', ')}`;
+            code += ` {\n\n`;
+            
+            if (fields.length > 0) {
+                code += `    // Fields\n`;
+                fields.forEach(f => code += `    ${f.desc} ${f.name};\n`);
+                code += `\n`;
+            }
+            
+            if (methods.length > 0) {
+                code += `    // Methods\n`;
+                methods.forEach(m => {
+                    const match = m.desc.match(/\((.*)\)(.*)/);
+                    if (match) {
+                        const parseType = (t) => t.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]');
+                        const retType = parseType(match[2]);
+                        const argsType = match[1] ? match[1].split(';').filter(Boolean).map(parseType).join(', ') : '';
+                        
+                        if (m.name === '<init>') code += `    ${cls}(${argsType});\n`;
+                        else if (m.name === '<clinit>') code += `    static {};\n`;
+                        else code += `    ${retType} ${m.name}(${argsType});\n`;
+                    } else {
+                        code += `    void ${m.name}();\n`;
+                    }
+                });
+            }
+            
+            code += `\n}\n`;
+            return code;
+        }
+
         async function displayFile(side, filename) {
             const zip = side === 'left' ? window.loadedFiles.orig : window.loadedFiles.obf;
             const file = zip.files[filename];
@@ -803,21 +1042,41 @@
             const linesEl = document.getElementById(`lines-${side}`);
             const paneHeader = document.getElementById(`pane-header-${side}`);
             
+            if (!codeEl || !linesEl || !paneHeader) return;
+
             paneHeader.textContent = filename;
             codeEl.style.opacity = '0.5';
             
             try {
                 const ext = filename.split('.').pop().toLowerCase();
+                const shortName = filename.split('/').pop();
+
+                // 诱饵文件拦截
+                if (shortName.startsWith('_KboxAntiDec_chain')) {
+                    codeEl.textContent = i18n[currentLang].decoy_warn;
+                    linesEl.textContent = '1';
+                    codeEl.style.opacity = '1';
+                    return;
+                }
+
                 if (ext === 'class') {
                     const uint8array = await file.async('uint8array');
-                    let hexStr = i18n[currentLang].hex_warn + '\n\n';
-                    for (let i = 0; i < uint8array.length; i++) {
-                        if (i % 16 === 0) hexStr += (i.toString(16).padStart(8, '0') + '  ');
-                        hexStr += uint8array[i].toString(16).padStart(2, '0').toUpperCase() + ' ';
-                        if (i % 16 === 7) hexStr += ' ';
-                        if (i % 16 === 15) hexStr += '\n';
+                    
+                    // 尝试在线反编译
+                    const decompiled = decompileClass(uint8array);
+                    if (decompiled) {
+                        codeEl.textContent = decompiled;
+                    } else {
+                        // 解析失败，回退到十六进制
+                        let hexStr = i18n[currentLang].hex_warn + '\n\n';
+                        for (let i = 0; i < uint8array.length; i++) {
+                            if (i % 16 === 0) hexStr += (i.toString(16).padStart(8, '0') + '  ');
+                            hexStr += uint8array[i].toString(16).padStart(2, '0').toUpperCase() + ' ';
+                            if (i % 16 === 7) hexStr += ' ';
+                            if (i % 16 === 15) hexStr += '\n';
+                        }
+                        codeEl.textContent = hexStr;
                     }
-                    codeEl.textContent = hexStr;
                 } else {
                     const text = await file.async('string');
                     codeEl.textContent = text;
@@ -825,9 +1084,7 @@
                 
                 const lines = codeEl.textContent.split('\n').length;
                 let linesHtml = '';
-                for (let i = 1; i <= lines; i++) {
-                    linesHtml += i + '\n';
-                }
+                for (let i = 1; i <= lines; i++) linesHtml += i + '\n';
                 linesEl.textContent = linesHtml;
                 codeEl.style.opacity = '1';
             } catch (e) {
