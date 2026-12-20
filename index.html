@@ -1,1169 +1,643 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KBox Obfuscator - Next-Gen Java Protector</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <style>
-        :root {
-            --bg-color: #050505; --bg-secondary: #0a0a0a; --card-bg: #111111;
-            --text-primary: #f5f5f5; --text-secondary: #888888;
-            --accent-color: #00ff9d; --accent-dim: #00cc7d;
-            --accent-glow: rgba(0, 255, 157, 0.4); --border-color: #1a1a1a;
-            --danger-color: #ff3366;
-            --ide-bg: #0d0d0d; --ide-sidebar: #161616; --ide-border: #222222;
-            --ide-line-num: #444444;
-            --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
-            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-color); color: var(--text-primary);
-            overflow-x: hidden; position: relative;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .bg-gradient {
-            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle at 20% 30%, rgba(0, 255, 157, 0.06) 0%, transparent 40%),
-                        radial-gradient(circle at 80% 70%, rgba(0, 255, 157, 0.04) 0%, transparent 40%);
-            z-index: -2; animation: rotate-bg 40s linear infinite;
-        }
-        @keyframes rotate-bg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        #matrix-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.2; pointer-events: none; }
-        #progress-bar { position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: var(--accent-color); box-shadow: 0 0 10px var(--accent-glow); z-index: 1001; transition: width 0.1s var(--ease-apple); }
-        
-        nav { position: fixed; top: 0; width: 100%; padding: 1.2rem 4rem; display: flex; justify-content: space-between; align-items: center; background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid transparent; z-index: 1000; transition: border-color 0.5s var(--ease-apple); }
-        nav.scrolled { border-bottom-color: var(--border-color); }
-        .logo { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.4rem; color: var(--accent-color); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-        .logo::before { content: ''; width: 8px; height: 8px; background: var(--accent-color); border-radius: 50%; box-shadow: 0 0 10px var(--accent-color); animation: pulse-dot 2s infinite; }
-        @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.4); } }
-        .nav-links { display: flex; gap: 2rem; align-items: center; }
-        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; transition: color 0.3s var(--ease-apple); position: relative; }
-        .nav-links a:hover { color: var(--text-primary); }
-        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 1px; background: var(--accent-color); transition: width 0.4s var(--ease-apple); }
-        .nav-links a:hover::after { width: 100%; }
-        .lang-switch { background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s var(--ease-apple); }
-        .lang-switch:hover { border-color: var(--accent-color); color: var(--accent-color); transform: scale(1.05); }
-
-        section { padding: 8rem 4rem; position: relative; z-index: 1; }
-        .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 1rem; font-weight: 700; letter-spacing: -0.02em; }
-        .section-subtitle { text-align: center; color: var(--text-secondary); margin-bottom: 4rem; font-size: 1.1rem; }
-
-        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2rem; }
-        .hero-tag { font-family: 'JetBrains Mono', monospace; border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; color: var(--accent-color); margin-bottom: 2rem; background: rgba(0, 255, 157, 0.05); animation: fade-down 1s var(--ease-apple); }
-        .hero h1 { font-size: 4.5rem; font-weight: 800; margin-bottom: 1.5rem; line-height: 1.1; animation: fade-up 1s var(--ease-apple) 0.1s backwards; letter-spacing: -0.03em; }
-        .hero h1 span { background: linear-gradient(90deg, var(--accent-color), #fff, var(--accent-color)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; }
-        @keyframes shine { to { background-position: 200% center; } }
-        .hero p { font-size: 1.2rem; color: var(--text-secondary); max-width: 600px; margin-bottom: 3rem; animation: fade-up 1s var(--ease-apple) 0.2s backwards; }
-        
-        .terminal { width: 100%; max-width: 700px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; font-family: 'JetBrains Mono', monospace; text-align: left; margin-bottom: 2rem; box-shadow: 0 30px 60px rgba(0,0,0,0.5); animation: fade-up 1s var(--ease-apple) 0.3s backwards; backdrop-filter: blur(10px); }
-        .terminal-header { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; transition: transform 0.2s var(--ease-bounce); }
-        .terminal-dot:hover { transform: scale(1.2); }
-        .dot-red { background: #ff5f56; } .dot-yellow { background: #ffbd2e; } .dot-green { background: #27c93f; }
-        .terminal-body { font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); }
-        .cmd { color: var(--accent-color); } .output { color: #aaa; }
-        .cursor { display: inline-block; width: 8px; height: 16px; background: var(--accent-color); vertical-align: middle; animation: blink 1s infinite; }
-        @keyframes blink { 50% { opacity: 0; } }
-
-        .btn { padding: 1rem 2.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.4s var(--ease-apple); cursor: pointer; border: none; font-size: 1rem; display: inline-block; }
-        .btn-primary { background-color: var(--accent-color); color: #000; box-shadow: 0 0 20px var(--accent-glow); }
-        .btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 35px var(--accent-glow); }
-        .btn-outline { border: 1px solid var(--border-color); color: var(--text-primary); background: transparent; }
-        .btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .btn-report-disabled { background: #222 !important; color: #555 !important; cursor: not-allowed; box-shadow: none !important; transform: none !important; pointer-events: none; }
-
-        .reveal { opacity: 1; transform: none; filter: none; }
-        .js-enabled .reveal { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(10px); transition: opacity 1.2s var(--ease-apple), transform 1.2s var(--ease-apple), filter 1.2s var(--ease-apple); }
-        .js-enabled .reveal.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-
-        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
-        .feature-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 2rem; border-radius: 16px; transition: all 0.5s var(--ease-apple); position: relative; overflow: hidden; }
-        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 255, 157, 0.1), transparent 40%); opacity: 0; transition: opacity 0.5s var(--ease-apple); pointer-events: none; }
-        .feature-card:hover { transform: translateY(-8px); border-color: var(--accent-color); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
-        .feature-card:hover::before { opacity: 1; }
-        .feature-icon { font-size: 1.5rem; color: var(--accent-color); margin-bottom: 1rem; display: block; transition: transform 0.5s var(--ease-bounce); }
-        .feature-card:hover .feature-icon { transform: scale(1.2) rotate(-5deg); }
-        .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.8rem; }
-        .feature-card p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
-
-        .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
-        .adv-card { background: linear-gradient(145deg, rgba(0, 255, 157, 0.03), transparent); border: 1px solid var(--border-color); padding: 2.5rem; border-radius: 16px; transition: all 0.5s var(--ease-apple); position: relative; overflow: hidden; }
-        .adv-card::after { content: ''; position: absolute; bottom: 0; right: 0; width: 100px; height: 100px; background: radial-gradient(circle, var(--accent-glow), transparent 70%); opacity: 0; transition: opacity 0.5s var(--ease-apple); }
-        .adv-card:hover { border-color: var(--accent-color); transform: translateY(-5px) scale(1.01); }
-        .adv-card:hover::after { opacity: 0.2; }
-        .adv-number { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: rgba(255,255,255,0.1); margin-bottom: 1rem; display: block; }
-        .adv-card h3 { font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--text-primary); }
-        .adv-card p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
-
-        .sample-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 600px; margin: 0 auto; }
-        .sample-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 2rem; border-radius: 16px; text-align: center; transition: all 0.4s var(--ease-apple); }
-        .sample-card:hover { border-color: var(--accent-color); transform: translateY(-5px) scale(1.01); }
-        .sample-icon { font-size: 3rem; margin-bottom: 1rem; display: block; transition: transform 0.6s var(--ease-bounce); }
-        .sample-card:hover .sample-icon { transform: scale(1.1) translateY(-5px); }
-        .sample-card h4 { color: var(--text-primary); margin-bottom: 0.5rem; font-family: 'JetBrains Mono', monospace; }
-        .sample-card p { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
-        .sample-btn { display: inline-block; padding: 0.6rem 1.5rem; background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; transition: all 0.3s var(--ease-apple); }
-        .sample-btn:hover { background: var(--accent-color); color: #000; transform: scale(1.05); }
-
-        .ide-container { max-width: 1400px; margin: 0 auto; background: var(--ide-bg); border: 1px solid var(--ide-border); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); display: grid; grid-template-columns: 280px 1fr; min-height: 600px; }
-        .ide-sidebar { background: var(--ide-sidebar); border-right: 1px solid var(--ide-border); padding: 1rem 0; overflow-y: auto; }
-        .sidebar-header { padding: 0.5rem 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-        .sidebar-header::before { content: '📁'; }
-        .file-item { padding: 0.5rem 1rem 0.5rem 2rem; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s var(--ease-apple); border-left: 2px solid transparent; position: relative; }
-        .file-item:hover { background: rgba(255,255,255,0.03); color: var(--text-primary); transform: translateX(3px); }
-        .file-item.active { background: rgba(0, 255, 157, 0.08); color: var(--accent-color); border-left-color: var(--accent-color); }
-        .file-icon { font-size: 0.9rem; }
-        
-        .ide-main { display: grid; grid-template-rows: 40px 1fr; }
-        .ide-tabs { background: var(--ide-sidebar); border-bottom: 1px solid var(--ide-border); display: flex; }
-        .ide-tab { padding: 0.5rem 1rem; font-size: 0.8rem; color: var(--text-secondary); border-right: 1px solid var(--ide-border); display: flex; align-items: center; gap: 0.5rem; }
-        .ide-tab.active { background: var(--ide-bg); color: var(--text-primary); border-top: 2px solid var(--accent-color); }
-        
-        .ide-code-view { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
-        .code-pane { border-right: 1px solid var(--ide-border); overflow: auto; display: flex; flex-direction: column; }
-        .code-pane:last-child { border-right: none; }
-        .pane-header { padding: 0.5rem 1rem; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--ide-border); font-size: 0.75rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
-        .code-wrapper { display: flex; flex: 1; overflow: auto; }
-        .line-numbers { padding: 1rem 0.5rem; text-align: right; background: rgba(0,0,0,0.2); color: var(--ide-line-num); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; user-select: none; min-width: 40px; }
-        .code-content { padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; color: #d4d4d4; white-space: pre; flex: 1; transition: opacity 0.3s var(--ease-apple); }
-        .error-msg { padding: 2rem; color: var(--danger-color); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; line-height: 1.6; }
-        .loading-msg { padding: 2rem; color: var(--accent-color); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
-
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #444; }
-
-        .details-container { max-width: 850px; margin: 0 auto; }
-        .accordion-item { background: var(--card-bg); border: 1px solid var(--border-color); margin-bottom: 1rem; border-radius: 16px; overflow: hidden; transition: border-color 0.4s var(--ease-apple), box-shadow 0.4s var(--ease-apple); }
-        .accordion-item:hover { border-color: #333; }
-        .accordion-item.open { border-color: var(--accent-color); box-shadow: 0 10px 30px rgba(0, 255, 157, 0.05); }
-        .accordion-header { padding: 1.5rem; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; list-style: none; transition: padding 0.4s var(--ease-apple); }
-        .accordion-header::-webkit-details-marker { display: none; }
-        .accordion-icon { width: 24px; height: 24px; position: relative; transition: transform 0.5s var(--ease-bounce); }
-        .accordion-icon::before, .accordion-icon::after { content: ''; position: absolute; background: var(--accent-color); border-radius: 2px; transition: transform 0.4s var(--ease-apple); }
-        .accordion-icon::before { width: 14px; height: 2px; top: 11px; left: 5px; }
-        .accordion-icon::after { width: 2px; height: 14px; top: 5px; left: 11px; }
-        .accordion-item.open .accordion-icon { transform: rotate(135deg); }
-        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.6s var(--ease-apple); }
-        .accordion-content-inner { padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; }
-
-        .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 900px; margin: 0 auto; }
-        .price-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 2.5rem; position: relative; transition: all 0.5s var(--ease-apple); }
-        .price-card:hover { transform: translateY(-8px); border-color: #333; }
-        .price-card.recommended { border-color: var(--accent-color); box-shadow: 0 0 40px rgba(0, 255, 157, 0.1); }
-        .price-card.recommended:hover { transform: translateY(-12px) scale(1.01); }
-        .badge-pro { position: absolute; top: -12px; right: 20px; background: var(--accent-color); color: #000; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-        .price-header h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
-        .price { font-size: 2.8rem; font-weight: 800; margin: 1rem 0; color: #fff; letter-spacing: -0.02em; }
-        .price small { font-size: 0.9rem; font-weight: 400; color: var(--text-secondary); }
-        .price-desc { font-size: 0.8rem; color: var(--danger-color); margin-bottom: 1.5rem; padding: 0.5rem; background: rgba(255, 51, 102, 0.1); border-radius: 6px; text-align: center; }
-        .price-features { list-style: none; margin: 1.5rem 0; }
-        .price-features li { padding: 0.6rem 0; font-size: 0.9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; }
-        .price-features li:last-child { border-bottom: none; }
-        .price-features li::before { content: '✓'; color: var(--accent-color); margin-right: 10px; font-weight: bold; flex-shrink: 0; }
-        .price-features li.disabled { color: #555; text-decoration: line-through; }
-        .price-features li.disabled::before { content: '✕'; color: #555; }
-        .btn-disabled { background: #222; color: #555; cursor: not-allowed; width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; }
-        .btn-free { border: 1px solid var(--accent-color); color: var(--accent-color); width: 100%; padding: 1rem; text-align: center; border-radius: 8px; font-weight: 600; display: block; text-decoration: none; transition: all 0.4s var(--ease-apple); }
-        .btn-free:hover { background: var(--accent-color); color: #000; transform: scale(1.02); }
-
-        .bug-report-container { max-width: 600px; margin: 0 auto; text-align: center; }
-        .bug-timer-msg { margin-top: 1.5rem; color: var(--danger-color); font-size: 0.9rem; min-height: 1.2em; }
-
-        footer { padding: 3rem 4rem; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; }
-
-        @keyframes fade-up { from { opacity: 0; transform: translateY(30px); filter: blur(10px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
-        @keyframes fade-down { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-
-        @media (max-width: 768px) {
-            nav { padding: 1rem 1.5rem; }
-            .nav-links a:not(.nav-cta):not(.lang-switch) { display: none; }
-            .hero h1 { font-size: 2.5rem; }
-            section { padding: 5rem 1.5rem; }
-            .pricing-grid, .ide-code-view { grid-template-columns: 1fr; }
-            .ide-container { grid-template-columns: 1fr; }
-            .code-pane { border-right: none; border-bottom: 1px solid var(--ide-border); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBox Obfuscator — Next-Gen Java Bytecode Protector</title>
+<meta name="description" content="KBox Obfuscator:融合 JNIC 原生化编译、VMP 虚拟机与原生层主密钥派生的下一代 Java 字节码保护器。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Cpath d='M18 14v36M18 32l16-18M18 32l16 18' stroke='%2300ff9d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='46' cy='18' r='5' fill='none' stroke='%2300e5ff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="bg-gradient"></div>
-    <canvas id="matrix-bg"></canvas>
-    <div id="progress-bar"></div>
+<canvas id="matrix-bg"></canvas>
+<div class="bg-gradient"></div>
+<div class="grid-overlay"></div>
+<div id="progress-bar"></div>
 
-    <nav id="nav">
-        <a href="#" class="logo">kboxObfuscator</a>
-        <div class="nav-links">
-            <a href="#features" data-i18n="nav_features">Features</a>
-            <a href="#advantages" data-i18n="nav_advantages">Advantages</a>
-            <a href="#samples" data-i18n="nav_samples">Samples</a>
-            <a href="#viewer" data-i18n="nav_viewer">Viewer</a>
-            <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
-            <a href="#faq" data-i18n="nav_faq">FAQ</a>
-            <a href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" class="btn-outline nav-cta" style="padding: 0.5rem 1rem; font-size: 0.8rem; border-radius: 6px;">GitHub</a>
-            <button class="lang-switch" onclick="toggleLang()">中/EN</button>
+<nav id="nav">
+  <a class="logo" id="logo" href="#top" aria-label="KBox Obfuscator">
+    <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M18 14v36M18 32l16-18M18 32l16 18" stroke="#00ff9d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="46" cy="18" r="5" fill="none" stroke="#00e5ff" stroke-width="5"/>
+    </svg>
+    KBOX<span class="cursor-block"></span>
+  </a>
+  <div class="nav-links">
+    <a href="#features" data-i18n="nav_features">特性</a>
+    <a href="#advantages" data-i18n="nav_advantages">优势</a>
+    <a href="#playground" data-i18n="nav_playground">游乐场</a>
+    <a href="#samples" data-i18n="nav_samples">样本</a>
+    <a href="#viewer" data-i18n="nav_viewer">查看器</a>
+    <a href="#pricing" data-i18n="nav_pricing">定价</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+  </div>
+  <div class="nav-right">
+    <button class="lang-btn" id="lang-btn" onclick="toggleLang()">ZH / EN</button>
+    <a class="gh-btn" href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span data-i18n="nav_github">GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero" style="padding-left:4vw;padding-right:4vw">
+  <div>
+    <div class="hero-tag"><span class="dot"></span><span data-i18n="hero_tag">ZKM-LEVEL PROTECTION · JNIC × VMP × NATIVE CRYPTO</span></div>
+    <h1 data-i18n-html="hero_title">让 Java 字节码<br><span class="hl">无处可读</span></h1>
+    <p class="hero-desc" data-i18n="hero_desc">融合 <b>JNIC 原生化编译</b>、<b>VMP 虚拟机</b> 与<b>原生层主密钥派生</b>,把 Java 代码编译成不可读的原生机器码与烧脑 BrainFuck——反编译器与调试器的双重噩梦。</p>
+    <div class="hero-buttons">
+      <a href="#samples" class="btn btn-primary"><span data-i18n="hero_btn_1">查看防护效果</span><span class="arr">→</span></a>
+      <a href="#features" class="btn btn-outline"><span data-i18n="hero_btn_2">探索技术细节</span></a>
+    </div>
+  </div>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="t-dot dot-red"></div><div class="t-dot dot-yellow"></div><div class="t-dot dot-green"></div>
+      <span class="t-title">kbox-protector — interactive shell</span>
+      <span class="t-status"><span class="dot"></span>SECURE</span>
+    </div>
+    <div class="terminal-body" id="term-body">
+      <div class="input-row" id="term-input-row" style="display:none">
+        <span class="cmd">$</span>
+        <input id="term-input" autocomplete="off" spellcheck="false" aria-label="terminal input">
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="6">0</span><span class="unit" data-i18n="stat_u1">层</span></div>
+      <div class="stat-label" data-i18n="stat_1">全链路防护层级</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="3">0</span><span class="unit" data-i18n="stat_u2">级</span></div>
+      <div class="stat-label" data-i18n="stat_2">控制流强度 L1–L3</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="256">0</span><span class="unit">bit</span></div>
+      <div class="stat-label" data-i18n="stat_3">数字水印追踪</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="4">0</span><span class="unit" data-i18n="stat_u4">种</span></div>
+      <div class="stat-label" data-i18n="stat_4">加密原语协同</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span class="counter" data-target="0">0</span><span class="unit" data-i18n="stat_u5">次</span></div>
+      <div class="stat-label" data-i18n="stat_5">主密钥进入 Java 堆</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARQUEE ================= -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee-track">
+    <span class="marquee-item">JNIC Native Compilation</span>
+    <span class="marquee-item">VMP Dual-State XOR</span>
+    <span class="marquee-item">AES-256-GCM</span>
+    <span class="marquee-item">HKDF-SHA256</span>
+    <span class="marquee-item">ChaCha20</span>
+    <span class="marquee-item">LZ77 Packing</span>
+    <span class="marquee-item">BrainFuck VM</span>
+    <span class="marquee-item">L3 Control Flow</span>
+    <span class="marquee-item">Hardware Fingerprint</span>
+    <span class="marquee-item">Anti-JDWP</span>
+    <span class="marquee-item">kboxShield</span>
+    <span class="marquee-item">Decompiler Decoys</span>
+  </div>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="section-eyebrow reveal"><span class="num">01 /</span><span data-i18n="eyebrow_features">FEATURES</span></div>
+  <h2 class="section-title reveal" data-i18n-html="features_title">全链路<span class="hl">反逆向工程</span></h2>
+  <p class="section-subtitle reveal" data-i18n="features_sub">从 Java 层混淆到 Native 层加密,让反编译器输出一堆乱码,让动态调试彻底失效。</p>
+
+  <div class="bento">
+    <div class="card span-7 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+      <h3>JNIC Native Compilation <span class="pill free" data-i18n="pill_free">FREE</span></h3>
+      <p data-i18n="feat_1_d">将关键 Java 方法直接编译为原生 C 代码,LZ77 + ChaCha20 打包加密,运行时解密加载,彻底隔离静态分析。</p>
+      <div class="mini-code"><span class="c">// Java 方法 → JNI 桥接</span>
+<span class="tags">public</span> <span class="tags">native</span> <span class="tags">void</span> <span class="g">verifyLicense</span>();
+<span class="c">// 运行时:内存解压 + 解密 .so/.dll</span>
+<span class="r">[JNIC]</span> bridge -> <span class="g">native_exec</span>(0x7f3a, <span class="y">key</span>)</div>
+    </div>
+    <div class="card span-5 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM2 9h2M2 15h2M20 9h2M20 15h2M9 2v2M15 2v2M9 20v2M15 20v2"/></svg></div>
+      <h3>VMP Virtual Machine <span class="pill">PRO+</span></h3>
+      <p data-i18n="feat_2_d">双状态 XOR 分发机制,延迟解密执行;滚动窗口看门狗阻断动态调试,篡改即静默注入噪声指令。</p>
+      <div class="mini-code">dispatch = <span class="g">state ^ handler_id</span>
+<span class="c">// state 每次跳转翻转</span>
+watchdog(<span class="y">rolling_window</span>)</div>
+    </div>
+    <div class="card span-4 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m3 3L21 8m-3-3l3 3"/></svg></div>
+      <h3 data-i18n="feat_3_t">Native Master Key</h3>
+      <p data-i18n="feat_3_d">主密钥经 HKDF-SHA256 在原生层派生,永不进入 Java 堆内存;每次运行动态轮换,防御内存转储。</p>
+    </div>
+    <div class="card span-4 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4a2 2 0 0 1 2 2c0 .5-.2 1-.5 1.3L12 9l-1.5-1.7c-.3-.3-.5-.8-.5-1.3a2 2 0 0 1 2-2z"/><path d="M12 9v11M8 13h8M7 17h10"/></svg></div>
+      <h3>Java to BrainFuck <span class="pill">PRO</span></h3>
+      <p data-i18n="feat_4_d">核心逻辑转换为 BrainFuck VM 指令序列,挑战人类与 AI 逆向工程的极限。</p>
+      <div class="mini-code"><span class="c">// main() → BF VM 指令序列(节选)</span>
+<span class="y">++++++++</span>[<span class="y">&gt;++++++</span>&lt;-]<span class="y">&gt;</span><span class="g">.</span><span class="y">++</span><span class="g">.</span><span class="y">-----</span><span class="g">.</span>
+<span class="c">// 图灵完备 · 人类与 AI 的双重噩梦</span></div>
+    </div>
+    <div class="card span-4 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg></div>
+      <h3 data-i18n="feat_5_t">Control Flow Flattening</h3>
+      <p data-i18n="feat_5_d">L3 类型混淆与分级不透明谓词,叠加异常跳转摧毁原始调用图,让反编译器生成不可读伪代码。</p>
+      <div class="f-levels">
+        <span class="f-level">L1</span><span class="f-level">L2</span><span class="f-level on">L3</span>
+      </div>
+    </div>
+    <div class="card span-6 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h3 data-i18n="feat_6_t">Anti-Debug &amp; Anti-Crack</h3>
+      <p data-i18n="feat_6_d">JDWP / javaagent 检测,SHA-256 完整性校验对抗重打包,256bit 数字水印追踪与脱壳诱饵链。</p>
+      <div class="mini-code"><span class="r">[watch]</span> JDWP agent detected → <span class="g">noise_mode</span>()
+<span class="r">[hash]</span> SHA-256 mismatch → <span class="g">silent_exit</span>()
+<span class="c">// 水印 256bit 已嵌入,脱壳即被追踪</span></div>
+    </div>
+    <div class="card span-6 reveal">
+      <div class="f-icon"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>
+      <h3 data-i18n="feat_7_t">Hardware-Bound Encryption</h3>
+      <p data-i18n="feat_7_d">类文件以 AES-256-GCM 加密,密钥基于真实硬件指纹运行时派生——受保护的 JAR 无法在未授权机器上运行,密钥永不落盘。</p>
+      <div class="mini-code">key = <span class="g">HKDF-SHA256</span>(cpu_id, mac, disk_sn)
+cipher = <span class="y">AES-256-GCM</span>(key, nonce)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PIPELINE ================= -->
+<section id="pipeline">
+  <div class="section-eyebrow reveal"><span class="num">02 /</span><span data-i18n="eyebrow_pipeline">PIPELINE</span></div>
+  <h2 class="section-title reveal" data-i18n-html="pipeline_title">一条命令,<span class="hl">七重蜕变</span></h2>
+  <p class="section-subtitle reveal" data-i18n="pipeline_sub">输入 JAR 依次穿过整条防护管线,出来时已经不再是"Java"。</p>
+
+  <div class="pipeline reveal">
+    <div class="p-packet" id="p-packet"></div>
+    <div class="pipeline-head" style="width:100%">
+      <span class="p-live"><span class="dot"></span><span data-i18n="pipe_live">LIVE · 数据包穿越管线中</span></span>
+      <span style="flex:1"></span>
+      <button class="pipe-replay" id="pipe-replay">↻ <span data-i18n="pipe_replay">重放</span></button>
+    </div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+      <div class="p-step">STEP 0</div>
+      <div class="p-name" data-i18n="pipe_1_n">输入 JAR</div>
+      <div class="p-sub">.class bytecode</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15l2 2-2 2"/></svg></div>
+      <div class="p-step">STEP 1</div>
+      <div class="p-name" data-i18n="pipe_2_n">重命名·打散</div>
+      <div class="p-sub">Il1l1I_9527</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 3v4M4 3v4M8 11v4M4 11v4M16 3l4 8-4 8-4-8z"/><circle cx="4" cy="9" r="1"/></svg></div>
+      <div class="p-step">STEP 2</div>
+      <div class="p-name" data-i18n="pipe_3_n">控制流 L3</div>
+      <div class="p-sub">opaque predicates</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="p-step">STEP 3</div>
+      <div class="p-name" data-i18n="pipe_4_n">字符串加密</div>
+      <div class="p-sub">\u00xx XOR</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+      <div class="p-step">STEP 4</div>
+      <div class="p-name" data-i18n="pipe_5_n">JNIC 原生编译</div>
+      <div class="p-sub">JNI bridge</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM2 9h2M2 15h2M20 9h2M20 15h2M9 2v2M15 2v2M9 20v2M15 20v2"/></svg></div>
+      <div class="p-step">STEP 5</div>
+      <div class="p-name" data-i18n="pipe_6_n">VMP 虚拟化</div>
+      <div class="p-sub">custom ISA</div>
+    </div>
+    <div class="p-link"></div>
+    <div class="p-node">
+      <div class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>
+      <div class="p-step">STEP 6</div>
+      <div class="p-name" data-i18n="pipe_7_n">加密打包</div>
+      <div class="p-sub">LZ77+ChaCha20</div>
+    </div>
+    <div class="pipeline-note">
+      <span class="dot"></span>
+      <span data-i18n="pipeline_note">STATUS: 全部步骤在内存中完成,任何时刻磁盘上都不存在明文密钥。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ADVANTAGES ================= -->
+<section id="advantages">
+  <div class="section-eyebrow reveal"><span class="num">03 /</span><span data-i18n="eyebrow_advantages">ADVANTAGES</span></div>
+  <h2 class="section-title reveal" data-i18n-html="adv_title_html">传统混淆器<span class="hl">做不到的深度</span></h2>
+  <p class="section-subtitle reveal" data-i18n="adv_sub">不是更多选项,而是更深一层。</p>
+  <div class="adv-grid">
+    <div class="adv-card reveal">
+      <div class="adv-num">01</div>
+      <h3 data-i18n="adv_1_t">ZKM 级防护强度</h3>
+      <p data-i18n="adv_1_d">达到并超越 ZKM 的对抗能力,从反编译器的目标名单中彻底除名,完美防御最新一代反编译工具。</p>
+    </div>
+    <div class="adv-card reveal">
+      <div class="adv-num">02</div>
+      <h3 data-i18n="adv_2_t">纯原生密钥派生</h3>
+      <p data-i18n="adv_2_d">主密钥在底层派生、使用后即刻销毁,全程不进入 Java 堆内存,内存转储攻击无从下手。</p>
+    </div>
+    <div class="adv-card reveal">
+      <div class="adv-num">03</div>
+      <h3 data-i18n="adv_3_t">VMP × JNIC 协同</h3>
+      <p data-i18n="adv_3_d">代码虚拟化与原生 C 编译无缝组合,静态分析与动态分析被同时彻底隔离。</p>
+    </div>
+    <div class="adv-card reveal">
+      <div class="adv-num">04</div>
+      <h3 data-i18n="adv_4_t">零误报·低开销</h3>
+      <p data-i18n="adv_4_d">干净的执行流程设计不被杀毒软件误杀;原生编译甚至能提升关键方法的执行效率。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DETAILS ================= -->
+<section id="details">
+  <div class="section-eyebrow reveal"><span class="num">04 /</span><span data-i18n="eyebrow_details">DEEP DIVE</span></div>
+  <h2 class="section-title reveal" data-i18n-html="details_title_html">深入<span class="hl">防护机制</span></h2>
+  <p class="section-subtitle reveal" data-i18n="details_sub">三个核心机制的技术原理,展开细看。</p>
+  <div class="acc reveal">
+    <div class="acc-item open">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ 01 ]</span>
+        <span class="acc-title" data-i18n="det_1_t">JNIC 原生化编译是如何工作的?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="det_1_d">KBox 提取目标 Java 方法,将其字节码逻辑转换为等效的 C 源代码,再由集成的 GCC/Clang 工具链编译为原生共享库(.dll/.so/.dylib)。原始方法体被替换为 JNI 本地桥接。运行时,原生库从内存中加载(LZ77 解压 + ChaCha20 解密)——真实逻辑永远不会以可读格式触及 Java 堆。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ 02 ]</span>
+        <span class="acc-title" data-i18n="det_2_t">理解 VMP 虚拟机保护</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="det_2_d">VMP 将标准 Java 字节码转换为自定义、随机化的指令集架构(ISA),并向应用注入自定义解释器执行这些指令。分发机制使用双状态 XOR 循环,静态跟踪极其困难;滚动窗口看门狗监控执行完整性——若调试器试图挂钩或暂停 VM,它会静默切换到执行"噪声"指令,令动态分析失效。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ 03 ]</span>
+        <span class="acc-title" data-i18n="det_3_t">硬件绑定的类加密</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="det_3_d">类文件使用 AES-256-GCM 加密。解密密钥并非静态存储,而是运行时基于真实硬件指纹(CPU ID、MAC、磁盘序列号)经 HKDF-SHA256 派生。受保护的 JAR 无法在未授权机器上运行,"转储并解密"攻击同样失效——密钥从未存在于文件系统。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section id="playground">
+  <div class="section-eyebrow reveal"><span class="num">05 /</span><span data-i18n="eyebrow_playground">PLAYGROUND</span></div>
+  <h2 class="section-title reveal" data-i18n-html="pg_title_html">混淆<span class="hl">游乐场</span></h2>
+  <p class="section-subtitle reveal" data-i18n="pg_sub">真实内置混淆器:七个阶段在浏览器里逐级执行,产物可下载验证。</p>
+  <div class="pg-cmd reveal"><span class="pg-cmd-ps1">$</span><span>java -jar kbox-protector.jar --input src/License.java <span class="flag">--profile</span> maximum <span class="flag">--stages</span> all</span></div>
+  <div class="pg-stages reveal" id="pg-stages"></div>
+  <div class="playground reveal">
+    <div class="pg-pane">
+      <div class="pg-toolbar">
+        <div class="t-dot dot-red"></div><div class="t-dot dot-yellow"></div><div class="t-dot dot-green"></div>
+        <span class="t-title">src/License.java</span>
+        <span class="badge">INPUT</span>
+      </div>
+      <textarea id="pg-input" spellcheck="false" placeholder="public class Main { ... }"></textarea>
+    </div>
+    <div class="pg-pane">
+      <div class="pg-toolbar">
+        <div class="t-dot dot-red"></div><div class="t-dot dot-yellow"></div><div class="t-dot dot-green"></div>
+        <span class="t-title" data-i18n="pg_out_title">protected/Main.class</span>
+        <span class="badge" id="pg-out-badge">OUTPUT</span>
+      </div>
+      <div class="pg-output" id="pg-output"><span class="l" style="color:var(--text3)" data-i18n="pg_hint">// 点击 RUN PROTECT,观看七重蜕变…</span></div>
+    </div>
+    <div class="pg-controls">
+      <div class="pg-metrics" id="pg-metrics"></div>
+      <div class="pg-actions">
+        <button class="btn-run" id="pg-run" onclick="runObfuscate()">▶ RUN PROTECT</button>
+        <button class="btn-ghost" onclick="resetPlayground()"><span data-i18n="tg_reset">重置</span></button>
+      </div>
+    </div>
+    <div class="pg-note" data-i18n="pg_note">* 七个阶段均为真实转换:符号重命名、控制流扁平化、XOR 字符串加密、JNI 签名生成、随机 ISA 编译、水印/反调试注入、流加密打包,产物可下载验证。</div>
+  </div>
+</section>
+
+<!-- ================= SAMPLES ================= -->
+<section id="samples">
+  <div class="section-eyebrow reveal"><span class="num">06 /</span><span data-i18n="eyebrow_samples">SAMPLES</span></div>
+  <h2 class="section-title reveal" data-i18n-html="samples_title_html">亲手<span class="hl">验证防护效果</span></h2>
+  <p class="section-subtitle reveal" data-i18n="samples_sub">同一个 Helloworld,混淆前后。下载后扔进反编译器,感受绝望。</p>
+  <div class="samples-grid">
+    <div class="sample-card reveal">
+      <div class="s-head">
+        <div class="s-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <div>
+          <div class="s-name">Helloworld.jar</div>
+          <div class="s-meta">ORIGINAL · 777 B · 3 entries</div>
         </div>
-    </nav>
-
-    <section class="hero">
-        <div class="hero-tag">ZKM-Level Protection • JNIC & VMP Powered</div>
-        <h1 data-i18n="hero_title">Next-Gen <span>Java Bytecode</span> Protector</h1>
-        <p data-i18n="hero_desc">Fusing JNIC nativization, VMP virtual machine, and native master-key derivation. Compile your Java code into unreadable machine code and mind-bending BrainFuck.</p>
-        
-        <div class="terminal">
-            <div class="terminal-header">
-                <div class="terminal-dot dot-red"></div>
-                <div class="terminal-dot dot-yellow"></div>
-                <div class="terminal-dot dot-green"></div>
-            </div>
-            <div class="terminal-body">
-                <div><span class="cmd">$</span> java -jar kbox-protector.jar --input app.jar --output protected/app.jar</div>
-                <div class="output">> [KBox] Initializing Core Environment...</div>
-                <div class="output">> [VMP] Building Virtual Machine Context (XOR Dispatch)</div>
-                <div class="output">> [JNIC] Compiling critical methods to Native C...</div>
-                <div class="output">> [Crypto] Deriving Master Key via HKDF-SHA256</div>
-                <div class="output" style="color: var(--accent-color);">> [Success] Protection completed. Output saved.<span class="cursor"></span></div>
-            </div>
+      </div>
+      <p data-i18n="sample_1_d">未加任何保护的原始测试程序。反编译器打开即读,纤毫毕现。</p>
+      <div class="s-rows">
+        <div><span data-i18n="s_rows_class">class 文件</span><b>1</b></div>
+        <div><span data-i18n="s_rows_enc">加密类</span><b>0</b></div>
+        <div><span data-i18n="s_rows_decoy">诱饵链</span><b>0</b></div>
+      </div>
+      <a class="s-link" href="https://github.com/kboxcbh1337/kboxobfuscator-website/raw/main/Helloworld.jar" download>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span data-i18n="download">下载原始版</span>
+      </a>
+    </div>
+    <div class="sample-card obf reveal">
+      <div class="s-head">
+        <div class="s-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 4a2 2 0 0 1 2 2c0 .5-.2 1-.5 1.3L12 9l-1.5-1.7c-.3-.3-.5-.8-.5-1.3a2 2 0 0 1 2-2z"/><path d="M12 9v11M8 13h8M7 17h10"/></svg></div>
+        <div>
+          <div class="s-name">Helloworld-obf.jar</div>
+          <div class="s-meta">PROTECTED · 439 KB · 573 entries</div>
         </div>
+      </div>
+      <p data-i18n="sample_2_d">KBox 全量混淆版本:JNIC + VMP + 硬件绑定加密 + 571 个反编译诱饵类。文件膨胀 566 倍,可读性为零。</p>
+      <div class="s-rows">
+        <div><span data-i18n="s_rows_class">class 文件</span><b>573</b></div>
+        <div><span data-i18n="s_rows_enc">加密/诱饵类</span><b>571+</b></div>
+        <div><span data-i18n="s_rows_decoy">诱饵链</span><b>570</b></div>
+      </div>
+      <a class="s-link" href="https://github.com/kboxcbh1337/kboxobfuscator-website/raw/main/Helloworld-obf.jar" download>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span data-i18n="download2">下载混淆版</span>
+      </a>
+    </div>
+  </div>
+</section>
 
-        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center;">
-            <a href="#samples" class="btn btn-primary" data-i18n="hero_btn_1">View Sample Effects</a>
-            <a href="#features" class="btn btn-outline" data-i18n="hero_btn_2">Explore Tech Details</a>
+<!-- ================= VIEWER ================= -->
+<section id="viewer">
+  <div class="section-eyebrow reveal"><span class="num">07 /</span><span data-i18n="eyebrow_viewer">VIEWER</span></div>
+  <h2 class="section-title reveal" data-i18n-html="viewer_title_html">在线代码<span class="hl">对比查看器</span></h2>
+  <p class="section-subtitle reveal" data-i18n="viewer_sub">真实解析两个 JAR 并逐字节对比:javap 风格反汇编 + 常量池签名重建,绝无假数据。</p>
+  <div class="viewer-wrap reveal">
+    <div class="viewer-bar">
+      <div class="t-dot dot-red"></div><div class="t-dot dot-yellow"></div><div class="t-dot dot-green"></div>
+      <span class="t-title">KBox Inspector — bytecode diff</span>
+      <div class="v-tabs">
+        <button class="v-tab on" id="tab-diff" onclick="setViewerMode('diff')" data-i18n="v_tab_diff">反编译对比</button>
+        <button class="v-tab" id="tab-struct" onclick="setViewerMode('struct')" data-i18n="v_tab_struct">结构解析</button>
+      </div>
+      <span class="v-ind" id="v-ind"><span class="dot"></span><span id="v-ind-text">PARSING…</span></span>
+    </div>
+    <div id="v-diff" class="v-diff"><div class="empty" style="padding:2rem" data-i18n="viewer_loading">正在加载 JAR 文件…</div></div>
+    <div class="viewer-grid" id="v-grid" style="display:none">
+      <div class="v-pane" id="pane-left">
+        <div class="v-pane-head">
+          <span class="v-name">Helloworld.jar</span>
+          <span class="v-tag orig">ORIGINAL</span>
         </div>
-    </section>
-
-    <section id="features">
-        <h2 class="section-title reveal" data-i18n="features_title">Full-Chain Anti-Reverse Engineering</h2>
-        <p class="section-subtitle reveal" data-i18n="features_sub">From Java layer obfuscation to Native layer encryption, completely destroying decompilers and debuggers</p>
-        
-        <div class="features-grid">
-            <div class="feature-card reveal">
-                <span class="feature-icon">⚙️</span>
-                <h3 data-i18n="feat_1_t">JNIC Native Compilation</h3>
-                <p data-i18n="feat_1_d">Compile critical Java methods directly into native C code. LZ77+ChaCha20 packed and encrypted, decrypted and loaded at runtime, isolating static analysis.</p>
-            </div>
-            <div class="feature-card reveal">
-                <span class="feature-icon">🛡️</span>
-                <h3 data-i18n="feat_2_t">VMP Virtual Machine</h3>
-                <p data-i18n="feat_2_d">Dual-state XOR dispatch mechanism, lazy decryption execution. Rolling window watchdog blocks dynamic debugging, tampering silently injects noise.</p>
-            </div>
-            <div class="feature-card reveal">
-                <span class="feature-icon">🔐</span>
-                <h3 data-i18n="feat_3_t">Native Master Key</h3>
-                <p data-i18n="feat_3_d">Master key derived in native layer via HKDF-SHA256, never enters Java heap memory. Dynamic key rotation per run prevents memory dumping.</p>
-            </div>
-            <div class="feature-card reveal">
-                <span class="feature-icon">🧠</span>
-                <h3 data-i18n="feat_4_t">Java to BrainFuck</h3>
-                <p data-i18n="feat_4_d">Pro exclusive: Transform core logic into BrainFuck VM instruction sequences, challenging the limits of human and AI reverse engineering.</p>
-            </div>
-            <div class="feature-card reveal">
-                <span class="feature-icon">🌀</span>
-                <h3 data-i18n="feat_5_t">Control Flow Flattening</h3>
-                <p data-i18n="feat_5_d">L3 type confusion and graded opaque predicates, combined with exception jumps to destroy the original call graph, making decompilers generate unreadable pseudo-code.</p>
-            </div>
-            <div class="feature-card reveal">
-                <span class="feature-icon">👁️</span>
-                <h3 data-i18n="feat_6_t">Anti-Debug & Anti-Crack</h3>
-                <p data-i18n="feat_6_d">JDWP/javaagent detection, SHA-256 integrity check against repackaging, 256bit digital watermark tracking and unpacking decoys.</p>
-            </div>
+        <div class="v-pane-body">
+          <div class="v-tree" id="tree-left"><div class="empty" data-i18n="viewer_loading">正在加载 JAR 文件…</div></div>
+          <div class="v-content" id="content-left"><div class="cv-hint" data-i18n="viewer_hint">← 点击左侧文件查看解析结果</div></div>
         </div>
-    </section>
-
-    <section id="advantages" style="background: var(--bg-secondary);">
-        <h2 class="section-title reveal" data-i18n="adv_title">Our Advantages</h2>
-        <p class="section-subtitle reveal" data-i18n="adv_sub">Unmatched technical depth compared to traditional obfuscators</p>
-        <div class="adv-grid">
-            <div class="adv-card reveal">
-                <span class="adv-number">01</span>
-                <h3 data-i18n="adv_1_t">ZKM-Level Protection</h3>
-                <p data-i18n="adv_1_d">Reaches and exceeds the counter capabilities of decompilers, deleting ZKM from decompilation, perfectly defending against the latest decompilation tools.</p>
-            </div>
-            <div class="adv-card reveal">
-                <span class="adv-number">02</span>
-                <h3 data-i18n="adv_2_t">Pure-Native Key Derivation</h3>
-                <p data-i18n="adv_2_d">Master keys derived and destroyed at the low-level, never entering Java heap memory, 100% blocking memory dumps.</p>
-            </div>
-            <div class="adv-card reveal">
-                <span class="adv-number">03</span>
-                <h3 data-i18n="adv_3_t">VMP & JNIC Synergy</h3>
-                <p data-i18n="adv_3_d">Seamless combination of code virtualization and native C compilation, thoroughly isolating static and dynamic analysis.</p>
-            </div>
-            <div class="adv-card reveal">
-                <span class="adv-number">04</span>
-                <h3 data-i18n="adv_4_t">Zero False Positives</h3>
-                <p data-i18n="adv_4_d">Clean execution flow design avoids AV false positives; native compilation can even boost execution efficiency for critical methods.</p>
-            </div>
+        <div class="v-pane-foot" id="foot-left"></div>
+      </div>
+      <div class="v-pane" id="pane-right">
+        <div class="v-pane-head">
+          <span class="v-name">Helloworld-obf.jar</span>
+          <span class="v-tag obf">KBOX PROTECTED</span>
         </div>
-    </section>
-
-    <section id="details">
-        <h2 class="section-title reveal" data-i18n="details_title">Functionality Details</h2>
-        <p class="section-subtitle reveal" data-i18n="details_sub">Deep dive into KBox's protection mechanisms</p>
-        <div class="details-container">
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="det_1_t">How does JNIC Native Compilation work?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="det_1_d">
-                        KBox extracts targeted Java methods and translates their bytecode logic into equivalent C source code. This C code is then compiled into a native shared library (.dll/.so/.dylib) using the integrated GCC/Clang toolchain. The original Java method body is replaced with a native JNI bridge. At runtime, the native library is loaded from memory (LZ77 decompressed + ChaCha20 decrypted), meaning the actual logic never touches the Java heap in a readable format.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="det_2_t">Understanding VMP Virtual Machine Protection</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="det_2_d">
-                        The VMP (Virtual Machine Protector) transforms standard Java bytecode into a custom, randomized instruction set architecture (ISA). A custom interpreter (VM) is injected into the application to execute these instructions. The dispatch mechanism uses a dual-state XOR loop, making static tracing extremely difficult. A rolling window watchdog monitors execution integrity; if a debugger attempts to hook or pause the VM, it silently switches to executing "noise" instructions, rendering dynamic analysis useless.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="det_3_t">Hardware-Bound Class Encryption</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="det_3_d">
-                        Class files are encrypted using AES-256-GCM. The decryption key is not stored statically; instead, it is derived at runtime using HKDF-SHA256 based on true hardware fingerprints (CPU ID, MAC, disk serial). This ensures that the protected JAR cannot be run on unauthorized machines and prevents "dump and decrypt" attacks, as the key is never present in the file system.
-                    </div>
-                </div>
-            </div>
+        <div class="v-pane-body">
+          <div class="v-tree" id="tree-right"><div class="empty" data-i18n="viewer_loading">正在加载 JAR 文件…</div></div>
+          <div class="v-content" id="content-right"><div class="cv-hint" data-i18n="viewer_hint">← 点击左侧文件查看解析结果</div></div>
         </div>
-    </section>
+        <div class="v-pane-foot" id="foot-right"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section id="samples" style="background: var(--bg-secondary);">
-        <h2 class="section-title reveal" data-i18n="samples_title">Sample Downloads</h2>
-        <p class="section-subtitle reveal" data-i18n="samples_sub">Experience the ultimate protection of KBox Obfuscator firsthand</p>
+<!-- ================= PRICING ================= -->
+<section id="pricing">
+  <div class="section-eyebrow reveal"><span class="num">08 /</span><span data-i18n="eyebrow_pricing">PRICING</span></div>
+  <h2 class="section-title reveal" data-i18n-html="pricing_title_html">版本与<span class="hl">授权</span></h2>
+  <p class="section-subtitle reveal" data-i18n="pricing_sub">免费版提供极致防护基础,Pro 解锁独特能力。</p>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-header">
+        <h3 data-i18n="price_1_t">社区版 / Free</h3>
+        <div class="price">¥0 <small data-i18n="price_free">/ 永久免费</small></div>
+        <div class="price-desc" data-i18n="price_1_d">⚠️ 注意:源码免费版将永不更新,已停止技术支持。</div>
+      </div>
+      <ul class="price-features">
+        <li data-i18n="price_1_f1">标识符重命名与包名打散</li>
+        <li data-i18n="price_1_f2">基础控制流混淆与字符串加密</li>
+        <li><b data-i18n="price_1_f3">JNIC 原生化编译</b></li>
+        <li><b data-i18n="price_1_f4">VMP 虚拟机保护</b></li>
+        <li><b data-i18n="price_1_f5">原生层主密钥派生</b></li>
+        <li class="weak" data-i18n="price_1_f6">持续更新与 Bug 修复</li>
+        <li class="weak" data-i18n="price_1_f7">Java 代码转换 BrainFuck</li>
+        <li class="weak" data-i18n="price_1_f8">赠送 kboxShield 商业级保护壳</li>
+        <li class="weak" data-i18n="price_1_f9">合法商业营利授权</li>
+      </ul>
+      <a class="price-btn btn-free" href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="price_1_btn">获取最终源码</span>
+      </a>
+    </div>
+    <div class="price-card recommended reveal">
+      <span class="badge-pro">RECOMMENDED</span>
+      <div class="price-header">
+        <h3 data-i18n="price_2_t">高级版 / Pro</h3>
+        <div class="price">$199 <small data-i18n="price_month">/ 单版本永久</small></div>
+        <div class="price-desc green" data-i18n="price_2_d">⚠️ 注意:Pro 版同样不可用于商业营利。完全不提供技术支持,仅有使用权,不包含后续更新。</div>
+      </div>
+      <ul class="price-features">
+        <li data-i18n="price_2_f1">包含社区版全部基础防护能力</li>
+        <li><b data-i18n="price_2_f2">最高强度控制流(L3)与反编译对抗</b></li>
+        <li><b data-i18n="price_2_f3">Java 代码转换 BrainFuck</b></li>
+        <li><b data-i18n="price_2_f4">赠送 kboxShield 商业级保护壳(类 VMP)</b></li>
+        <li data-i18n="price_2_f5">单版本永久授权(不包更新)</li>
+        <li class="weak" data-i18n="price_2_f6">完全不提供任何技术支持</li>
+        <li class="weak" data-i18n="price_2_f7">合法商业营利授权</li>
+      </ul>
+      <button class="price-btn btn-pro" id="pro-btn" onclick="proTease()"><span data-i18n="price_2_btn">敬请期待</span></button>
+      <div class="comm-note" data-i18n="comm_note">任何商业使用需另购 ≥ $500 商业许可 · 联系 kboxcbh@gmail.com</div>
+    </div>
+  </div>
+</section>
 
-        <div class="sample-grid">
-            <div class="sample-card reveal">
-                <span class="sample-icon">👋</span>
-                <h4>Helloworld.jar</h4>
-                <p data-i18n="sample_3">Original Test Program</p>
-                <a href="Helloworld.jar" download class="sample-btn" data-i18n="download">Download</a>
-            </div>
-            <div class="sample-card reveal">
-                <span class="sample-icon">🛡️</span>
-                <h4>Helloworld-obf.jar</h4>
-                <p data-i18n="sample_4">Fully Obfuscated Version</p>
-                <a href="Helloworld-obf.jar" download class="sample-btn" data-i18n="download">Download</a>
-            </div>
-        </div>
-    </section>
+<!-- ================= ROADMAP ================= -->
+<section id="roadmap">
+  <div class="section-eyebrow reveal"><span class="num">09 /</span><span data-i18n="eyebrow_roadmap">ROADMAP</span></div>
+  <h2 class="section-title reveal" data-i18n-html="roadmap_title_html">工程<span class="hl">路线图</span></h2>
+  <p class="section-subtitle reveal" data-i18n="roadmap_sub">防护从未完成,只是在下一次更新前暂时领先。</p>
+  <div class="roadmap reveal">
+    <div class="rm-item done">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_1_t">社区版最终源码发布</span><span class="rm-state" data-i18n="rm_done">已发布</span></div>
+      <p data-i18n="rm_1_d">GitHub 开放最终版源码:JNIC + VMP + 原生主密钥派生,免费可用,不再更新。</p>
+    </div>
+    <div class="rm-item done">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_2_t">官网与在线 JAR 对比查看器</span><span class="rm-state" data-i18n="rm_done">已发布</span></div>
+      <p data-i18n="rm_2_d">真实解析样本 JAR 内部结构,所见即混淆产物。</p>
+    </div>
+    <div class="rm-item doing">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_3_t">Pro 版发布($199 单版本)</span><span class="rm-state" data-i18n="rm_doing">进行中</span></div>
+      <p data-i18n="rm_3_d">BrainFuck 转换、kboxShield 保护壳、L3 最高强度控制流,一次付费永久授权。</p>
+    </div>
+    <div class="rm-item doing">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_4_t">kboxShield 商业级保护壳</span><span class="rm-state" data-i18n="rm_doing">进行中</span></div>
+      <p data-i18n="rm_4_d">类 VMP 商业级壳,随 Pro 版赠送。</p>
+    </div>
+    <div class="rm-item plan">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_5_t">商业授权通道</span><span class="rm-state" data-i18n="rm_plan">计划中</span></div>
+      <p data-i18n="rm_5_d">面向营利性集成场景的正式许可流程(≥ $500),含法律授权文书。</p>
+    </div>
+    <div class="rm-item plan">
+      <div class="rm-head"><span class="rm-title" data-i18n="rm_6_t">BrainFuck 转换模块</span><span class="rm-state" data-i18n="rm_plan">计划中</span></div>
+      <p data-i18n="rm_6_d">核心逻辑 → BF VM 指令序列,Pro 专属。</p>
+    </div>
+  </div>
+</section>
 
-    <section id="viewer">
-        <h2 class="section-title reveal" data-i18n="viewer_title">Online Code Comparison Viewer</h2>
-        <p class="section-subtitle reveal" data-i18n="viewer_sub">Real-time parsing of Helloworld.jar internal structure. No fake data.</p>
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="section-eyebrow reveal"><span class="num">10 /</span><span data-i18n="eyebrow_faq">FAQ</span></div>
+  <h2 class="section-title reveal" data-i18n-html="faq_title_html">常见问题<span class="hl">解答</span></h2>
+  <p class="section-subtitle reveal" data-i18n="faq_sub">关于 KBox Obfuscator 你需要知道的一切。</p>
+  <div class="acc faq reveal">
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q1 ]</span>
+        <span class="acc-title" data-i18n="faq_1_q">为什么本地打开在线查看器会报错?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_1_a">浏览器安全策略(CORS)禁止 file:// 协议读取本地 JAR。请通过本地 Web 服务器打开(如 python -m http.server),或将页面部署到 GitHub Pages,查看器均可完美运行(本站已内置 GitHub 源回退加载)。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q2 ]</span>
+        <span class="acc-title" data-i18n="faq_2_q">为什么查看器显示 .class 文件的十六进制代码?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_2_a">KBox 作用于编译后的 .class 字节码。查看器会尝试解析其结构与方法签名;若 class 被重度加密或结构被 KBox 底层破坏,则回退为原始十六进制字节码——这正是混淆产物真实的样子。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q3 ]</span>
+        <span class="acc-title" data-i18n="faq_3_q">KBox 保护会影响程序性能吗?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_3_a">⚠️ 代码虚拟化存在重大性能开销(最坏情形趋近 2147483647 倍减速)。类加载期间有原生解密与 VMP 初始化开销;但 JNIC 保护的方法通常比解释型字节码更快。强烈建议只将 VMP 用于关键安全检查,而非热循环。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q4 ]</span>
+        <span class="acc-title" data-i18n="faq_4_q">可以在商业项目中使用免费版吗?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_4_a">不可以。依据自定义许可,任何直接或间接商业使用(含销售集成本项目的软件、依托本项目的营利产品/游戏)都需联系开发者支付不少于 $500 的商业许可费。免费版与 Pro 版均明确禁止未经授权的商业使用。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q5 ]</span>
+        <span class="acc-title" data-i18n="faq_5_q">混淆后的程序还能运行吗?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_5_a">⚠️ 严重警告:完全不保证任何混淆产物可用。JNIC、VMP 与 BrainFuck 转换的性质极其极端,产物可能仅能保护 Helloworld 级别的程序不崩溃。使用风险自负。</p></div></div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-head" onclick="toggleAcc(this)">
+        <span class="acc-mark">[ Q6 ]</span>
+        <span class="acc-title" data-i18n="faq_6_q">这个网站里有隐藏内容吗?</span>
+        <span class="acc-arrow">+</span>
+      </button>
+      <div class="acc-body"><div><p data-i18n="faq_6_a">也许。试试在首页终端输入 help;或者悄悄输入 ↑ ↑ ↓ ↓ ← → ← → B A;再或者,连续点击左上角 LOGO 五次。剩下的,留给你的控制台。</p></div></div>
+    </div>
+  </div>
+</section>
 
-        <div class="ide-container reveal">
-            <div class="ide-sidebar">
-                <div class="sidebar-header">Original - Helloworld.jar</div>
-                <div id="tree-left"></div>
-                
-                <div class="sidebar-header" style="margin-top: 1rem;">Obfuscated - Helloworld-obf.jar</div>
-                <div id="tree-right"></div>
-            </div>
+<!-- ================= BUG REPORT ================= -->
+<section id="bug">
+  <div class="section-eyebrow reveal"><span class="num">11 /</span><span data-i18n="eyebrow_bug">BUG REPORT</span></div>
+  <h2 class="section-title reveal" data-i18n-html="bug_title_html">Bug<span class="hl">报告</span></h2>
+  <p class="section-subtitle reveal" data-i18n="bug_sub">发现了一个 Bug?向我们报告。(限时:每个 IP 每 5 小时仅能发送一篇)</p>
+  <div class="bug-card reveal">
+    <div class="bug-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2M2 11l5 1M22 11l-5 1M2 17l5-1M22 17l-5-1"/></svg>
+    </div>
+    <div class="bug-info">
+      <h3 data-i18n="bug_card_t">在产物崩坏之前,先让它崩坏在我们面前</h3>
+      <p data-i18n="bug_card_d">附带环境信息(浏览器、系统、JAR 结构)将显著提升修复概率——虽然免费版已停止支持,但报告仍会归档。</p>
+      <div class="bug-status" id="bug-status"><span class="led"></span><span id="bug-status-text" data-i18n="bug_ready">STATUS: READY</span></div>
+    </div>
+    <div class="bug-actions">
+      <button class="btn-bug" id="bug-btn" onclick="reportBug()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <span data-i18n="bug_btn">通过 Gmail 报告</span>
+      </button>
+    </div>
+  </div>
+</section>
+</main>
 
-            <div class="ide-main">
-                <div class="ide-tabs">
-                    <div class="ide-tab active">
-                        <span>📄</span> <span id="active-file-name">Select a file</span>
-                    </div>
-                </div>
-                <div class="ide-code-view">
-                    <div class="code-pane">
-                        <div class="pane-header" id="pane-header-left">Original</div>
-                        <div class="code-wrapper">
-                            <div class="line-numbers" id="lines-left"></div>
-                            <pre class="code-content" id="code-left"><div class="loading-msg" data-i18n="viewer_load">Loading JAR files...</div></pre>
-                        </div>
-                    </div>
-                    <div class="code-pane">
-                        <div class="pane-header" id="pane-header-right">Obfuscated</div>
-                        <div class="code-wrapper">
-                            <div class="line-numbers" id="lines-right"></div>
-                            <pre class="code-content" id="code-right"></pre>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo">
+        <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14v36M18 32l16-18M18 32l16 18" stroke="#00ff9d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="46" cy="18" r="5" fill="none" stroke="#00e5ff" stroke-width="5"/></svg>
+        KBOX<span style="color:var(--cyan)">_</span>
+      </div>
+      <p data-i18n="footer_desc">下一代 Java 字节码保护器。JNIC × VMP × Native Crypto,让反编译成为一门玄学。</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_col_1">产品</h4>
+      <a href="#features" data-i18n="nav_features">特性</a>
+      <a href="#pricing" data-i18n="nav_pricing">定价</a>
+      <a href="#roadmap" data-i18n="footer_roadmap">路线图</a>
+      <a href="#playground" data-i18n="nav_playground">游乐场</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_col_2">资源</h4>
+      <a href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" rel="noopener">GitHub · kboxObfuscator</a>
+      <a href="https://github.com/kboxcbh1337/kboxobfuscator-website" target="_blank" rel="noopener">GitHub · Website</a>
+      <a href="#samples" data-i18n="nav_samples">样本</a>
+      <a href="#viewer" data-i18n="nav_viewer">查看器</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_col_3">支持</h4>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="#bug" data-i18n="footer_bug">Bug 报告</a>
+      <a href="mailto:kboxcbh@gmail.com">kboxcbh@gmail.com</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span data-i18n="footer_note">自定义许可:源码可用 + 付费商用。商业使用需联系作者支付许可费。</span>
+    <span style="flex:1"></span>
+    <span>© 2026 KBox Obfuscator — kboxcbh1337 &amp; kboxStudio</span>
+    <span class="f-ver" id="ver-chip" onclick="cycleVer()" title="click me">v2.0-rewrite</span>
+  </div>
+</footer>
 
-    <section id="pricing" style="background: var(--bg-secondary);">
-        <h2 class="section-title reveal" data-i18n="pricing_title">Versions & Licensing</h2>
-        <p class="section-subtitle reveal" data-i18n="pricing_sub">Free version provides ultimate protection basics, Pro unlocks unique capabilities</p>
+<!-- ================= TOAST / MODAL ================= -->
+<div id="toast-box"></div>
 
-        <div class="pricing-grid">
-            <div class="price-card reveal">
-                <div class="price-header">
-                    <h3 data-i18n="price_1_t">Community / Free</h3>
-                    <div class="price">¥0 <small data-i18n="price_free">/ Free Forever</small></div>
-                    <div class="price-desc" data-i18n="price_1_d">⚠️ Note: Free source version will never be updated, support has stopped</div>
-                </div>
-                <ul class="price-features">
-                    <li data-i18n="price_1_f1">Identifier renaming and package scattering</li>
-                    <li data-i18n="price_1_f2">Basic control flow obfuscation & string encryption</li>
-                    <li><strong data-i18n="price_1_f3">JNIC Native Compilation</strong></li>
-                    <li><strong data-i18n="price_1_f4">VMP Virtual Machine Protection</strong></li>
-                    <li><strong data-i18n="price_1_f5">Native Master Key Derivation</strong></li>
-                    <li class="disabled" data-i18n="price_1_f6">Continuous updates & Bug fixes</li>
-                    <li class="disabled" data-i18n="price_1_f7">Java to BrainFuck Conversion</li>
-                    <li class="disabled" data-i18n="price_1_f_shield">Gifted kboxShield Packer (Commercial-grade)</li>
-                    <li class="disabled" data-i18n="price_1_f9">Legal commercial use authorization</li>
-                </ul>
-                <a href="https://github.com/kboxcbh1337/kboxObfuscator" target="_blank" class="btn-free" data-i18n="price_1_btn">Get Final Source</a>
-            </div>
-
-            <div class="price-card recommended reveal">
-                <span class="badge-pro">Pro</span>
-                <div class="price-header">
-                    <h3 data-i18n="price_2_t">Advanced / Pro</h3>
-                    <div class="price">$199 <small data-i18n="price_month">/ One-time</small></div>
-                    <div class="price-desc" style="background: rgba(0, 255, 157, 0.05); color: var(--accent-color);" data-i18n="price_2_d">⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only. Does not include future updates.</div>
-                </div>
-                <ul class="price-features">
-                    <li data-i18n="price_2_f1">Includes all basic protection from Community</li>
-                    <li data-i18n="price_2_f2">Max strength control flow (L3) & anti-decompiler</li>
-                    <li data-i18n="price_2_f3"><strong>Single version permanent license (No updates)</strong></li>
-                    <li><strong data-i18n="price_2_f5">Unique Java to BrainFuck Conversion</strong></li>
-                    <li><strong data-i18n="price_2_f_shield">Gifted kboxShield Packer (Commercial-grade like VMP)</strong></li>
-                    <li class="disabled" data-i18n="price_2_f4"><strong>Absolutely no technical support</strong></li>
-                    <li class="disabled" data-i18n="price_2_f7">Legal commercial use authorization</li>
-                </ul>
-                <div class="btn-disabled" data-i18n="price_2_btn">Coming Soon</div>
-            </div>
-        </div>
-    </section>
-
-    <section id="faq">
-        <h2 class="section-title reveal" data-i18n="faq_title">Frequently Asked Questions</h2>
-        <p class="section-subtitle reveal" data-i18n="faq_sub">Everything you need to know about KBox Obfuscator</p>
-        <div class="details-container">
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="faq_1_q">Why does the online viewer show an error when opened locally?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="faq_1_a">
-                        Due to browser security policies (CORS), HTML files opened directly via `file://` protocol cannot read local JAR files. To view the real internal structure, you must serve the folder via a local web server (e.g., run `python -m http.server` in the directory and open `http://localhost:8000`), or simply deploy this page to GitHub Pages which works perfectly.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="faq_2_q">Why does the viewer show hexadecimal code for .class files?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="faq_2_a">
-                        KBox Obfuscator operates on compiled Java `.class` bytecode. The viewer attempts to parse its structure and method signatures directly. If a class is heavily encrypted or its structure is intentionally destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="faq_3_q">Does KBox protection affect program performance?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="faq_3_a">
-                        ⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="faq_4_q">Can I use the free version for my commercial project?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="faq_4_a">
-                        No. According to the custom license, any direct or indirect commercial use (including selling software that integrates this project, or products/games that rely on this project for profit) requires contacting the developer to pay a commercial license fee of no less than $500. Both the free and current Pro versions explicitly prohibit unauthorized commercial use.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item reveal">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                    <span data-i18n="faq_5_q">Will the obfuscated program still run?</span>
-                    <div class="accordion-icon"></div>
-                </div>
-                <div class="accordion-content">
-                    <div class="accordion-content-inner" data-i18n="faq_5_a" style="color: var(--danger-color); font-weight: 600;">
-                        ⚠️ Severe Warning: We absolutely DO NOT guarantee that any obfuscated artifact will be usable. Due to the extreme nature of JNIC, VMP, and BrainFuck transformations, the output may only be capable of protecting a simple "Helloworld" program without breaking. Use at your own risk.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="bug-report" style="background: var(--bg-secondary);">
-        <h2 class="section-title reveal" data-i18n="bug_title">Bug Report</h2>
-        <p class="section-subtitle reveal" data-i18n="bug_sub">Found a bug? Report it to us. (Limited to 1 report per IP every 5 hours)</p>
-        <div class="bug-report-container reveal">
-            <button id="bug-report-btn" class="btn btn-primary" onclick="handleBugReport()">
-                🐛 <span data-i18n="bug_btn">Report via Gmail</span>
-            </button>
-            <p id="bug-timer-msg" class="bug-timer-msg"></p>
-        </div>
-    </section>
-
-    <footer>
-        <p>© 2026 KBox Obfuscator — By <span style="color: var(--accent-color);">kboxcbh1337</span> & <span style="color: var(--accent-color);">kboxStudio</span>.</p>
-        <p style="margin-top: 0.5rem; font-size: 0.8rem;" data-i18n="footer_note">Custom license: Source available + Paid commercial use. Commercial use requires contacting the author.</p>
-    </footer>
-
-    <script>
-        document.documentElement.classList.add('js-enabled');
-
-        const i18n = {
-            zh: {
-                nav_features: '技术特性', nav_advantages: '我们的优势', nav_samples: '样本下载', nav_viewer: '在线对比', nav_pricing: '版本对比', nav_faq: 'FAQ',
-                hero_title: '下一代 <span>Java 字节码</span> 防护器', hero_desc: '融合 JNIC 原生化、VMP 虚拟机与原生主密钥派生。将你的 Java 代码编译为不可读的机器码与脑洞大开的 BrainFuck。',
-                hero_btn_1: '查看样本效果', hero_btn_2: '探索技术细节',
-                features_title: '全链路对抗逆向工程', features_sub: '从 Java 层混淆到 Native 层加密，彻底摧毁反编译器与调试器',
-                feat_1_t: 'JNIC 原生化编译', feat_1_d: '将关键 Java 方法直接编译为原生 C 代码，LZ77+ChaCha20 打包含密，运行时即解即载，隔绝 Java 层静态分析。',
-                feat_2_t: 'VMP 虚拟机保护', feat_2_d: '双状态异或分发机制，惰性解密执行。滚动窗口 watchdog 阻断动态调试，篡改即静默置噪声。',
-                feat_3_t: '原生主密钥派生', feat_3_d: '主密钥在 native 层通过 HKDF-SHA256 派生，绝不进入 Java 堆内存，每次运行动态换钥，防内存 Dump。',
-                feat_4_t: 'Java 转 BrainFuck', feat_4_d: '高级版独有：将核心逻辑转换为 BrainFuck 虚拟机指令序列，挑战人类与 AI 的逆向理解极限。',
-                feat_5_t: '控制流平坦化', feat_5_d: 'L3 类型混淆与分级不透明谓词，结合异常跳转破坏原始调用图，使反编译器生成不可读伪代码。',
-                feat_6_t: '反调试与反破解', feat_6_d: 'JDWP/javaagent 检测，SHA-256 完整性校验防二次打包，256bit 数字水印追踪与反解包诱饵。',
-                adv_title: '我们的优势', adv_sub: '相比传统混淆器无可比拟的技术深度',
-                adv_1_t: 'ZKM 级防护强度', adv_1_d: '达到甚至超越反编译器的对抗能力，反编译删除ZKM，完美防御最新版本的反编译工具。',
-                adv_2_t: '纯 Native 密钥派生', adv_2_d: '主密钥在底层派生并销毁，绝不进入 Java 堆内存，90% 阻断内存 Dump 提取。',
-                adv_3_t: 'VMP 与 JNIC 双重协同', adv_3_d: '从代码虚拟化到 C 语言原生编译的无缝结合，双重保障彻底隔绝静态与动态分析。',
-                adv_4_t: '零误报与低开销', adv_4_d: '干净的执行流程设计，不被杀毒软件误杀；原生编译甚至能提升关键方法的执行效率。',
-                details_title: '功能详情', details_sub: '深入了解 KBox 的防护机制',
-                det_1_t: 'JNIC 原生化编译是如何工作的？', det_1_d: 'KBox 提取目标 Java 方法，将其字节码逻辑转换为等效的 C 源代码。然后使用集成的 GCC/Clang 工具链将此 C 代码编译为原生共享库。原始 Java 方法体被替换为 JNI 本地桥接。在运行时，原生库从内存中加载（LZ77 解压 + ChaCha20 解密），这意味着实际逻辑永远不会以可读格式触及 Java 堆。',
-                det_2_t: '理解 VMP 虚拟机保护', det_2_d: 'VMP（虚拟机保护器）将标准 Java 字节码转换为自定义、随机化的指令集架构（ISA）。一个自定义解释器（VM）被注入到应用程序中以执行这些指令。分发机制使用双状态 XOR 循环，使静态跟踪极其困难。滚动窗口看门狗监控执行完整性；如果调试器尝试挂钩或暂停 VM，它会静默切换到执行“噪声”指令，使动态分析无效。',
-                det_3_t: '硬件绑定的类加密', det_3_d: '类文件使用 AES-256-GCM 加密。解密密钥不是静态存储的，而是在运行时使用基于真实硬件指纹的 HKDF-SHA256 派生。这确保了受保护的 JAR 无法在未经授权的机器上运行，并防止“转储并解密”攻击，因为密钥永远不存在于文件系统中。',
-                samples_title: '样本示例下载', samples_sub: '亲自体验 KBox Obfuscator 带来的极致防护效果',
-                sample_3: '混淆前基础测试程序', sample_4: 'KBox 全量混淆后版本',
-                download: '下载',
-                viewer_title: '在线代码对比查看器', viewer_sub: '真实解析 Helloworld.jar 内部结构，绝无假数据',
-                viewer_load: '正在加载 JAR 文件...',
-                pricing_title: '版本与授权', pricing_sub: '免费版提供极致防护基础，高级版解锁独特能力',
-                price_1_t: '社区版 / Free', price_free: '/ 永久免费', price_1_d: '⚠️ 注意：源码免费版将永不更新，已停止技术支持',
-                price_1_f1: '标识符重命名与包名打散', price_1_f2: '基础控制流混淆与字符串加密', price_1_f3: 'JNIC 原生化编译', price_1_f4: 'VMP 虚拟机保护', price_1_f5: '原生层主密钥派生',
-                price_1_f6: '持续更新与 Bug 修复', price_1_f7: 'Java 代码转换 BrainFuck', price_1_f_shield: '赠送 kboxShield 商业级保护壳', price_1_f9: '合法商业营利授权',
-                price_1_btn: '获取最终源码',
-                price_2_t: '高级版 / Pro', price_month: '/ 单版本永久', price_2_d: '⚠️ 注意：高级版同样不可用于合法商业营利授权。完全不提供任何技术支持，仅有使用权。不包含后续更新。',
-                price_2_f1: '包含社区版所有基础防护能力', price_2_f2: '最高强度控制流 (L3) 与反编译对抗', price_2_f3: '<strong>单版本永久授权 (不包更新)</strong>',
-                price_2_f_shield: '<strong>赠送 kboxShield 商业级保护壳 (类似 VMP)</strong>', price_2_f4: '完全不提供任何技术支持', price_2_f7: '合法商业营利授权',
-                price_2_btn: '敬请期待',
-                faq_title: '常见问题解答', faq_sub: '关于 KBox Obfuscator 你需要知道的一切',
-                faq_1_q: '为什么本地打开在线查看器会报错？', faq_1_a: '由于浏览器安全策略（CORS），直接通过 `file://` 协议打开的 HTML 文件无法读取本地 JAR 文件。要查看真实内部结构，您必须通过本地 Web 服务器提供服务（例如，在目录中运行 `python -m http.server` 并打开 `http://localhost:8000`），或者直接将此页面部署到 GitHub Pages 也可以完美运行。',
-                faq_2_q: '为什么查看器显示 .class 文件的十六进制代码？', faq_2_a: 'KBox Obfuscator 作用于编译后的 Java `.class` 字节码。查看器会尝试直接解析其结构定义和方法签名。如果某个 class 被重度加密或结构被 KBox 故意破坏，则会回退到原始的十六进制字节码以展示 JAR 包含的真实内容。您可以清晰地看到混淆后的结构和加密数据块。',
-                faq_3_q: 'KBox 保护会影响程序性能吗？', faq_3_a: '⚠️ 开启代码虚拟化重大性能开销警告：可能对于原产物有 2147483647 倍的运行速度减免。由于原生解密和 VMP 初始化，类加载期间会有性能开销。然而，JNIC 保护的方法通常比解释型字节码运行得更快。强烈建议仅将其应用于关键安全检查，而不是热循环。',
-                faq_4_q: '我可以在商业项目中使用免费版吗？', faq_4_a: '不可以。根据自定义许可，任何直接或间接的商业使用（包括销售集成本项目的软件，或依托本项目盈利的产品/游戏）都需要联系开发者支付不少于 500 美元的商业许可费。免费版和当前的 Pro 版都明确禁止未经授权的商业使用。',
-                faq_5_q: '混淆后的程序还能运行吗？', faq_5_a: '⚠️ 严重警告：我们完全不保证任何混淆产物可用。由于 JNIC、VMP 和 BrainFuck 转换的极端性质，产物可能只能保护 Helloworld 级别的程序而不崩溃。使用风险自负。',
-                bug_title: 'Bug 报告', bug_sub: '发现了一个 Bug？向我们报告。（限时：每个 IP 每 5 小时仅能发送一篇）',
-                bug_btn: '通过 Gmail 报告',
-                bug_cooldown: '冷却中：请等待 [H] 小时 [M] 分钟后再次提交。',
-                bug_sent: '已为您打开 Gmail 发送界面。若未弹出，请检查浏览器拦截。5 小时内无法再次提交。',
-                footer_note: '自定义许可：源码可用 + 付费商用。商业使用需联系作者支付许可费。',
-                err_cors: '错误: 无法加载 JAR 文件。<br>1. 本地打开请使用 Web 服务器 (如 `python -m http.server`)。<br>2. 部署到 GitHub Pages 可完美运行。<br>3. 请确保 Helloworld.jar 和 Helloworld-obf.jar 位于同级目录。',
-                err_404: '错误: 找不到文件。请确保 [FILE] 存在于同级目录中。',
-                hex_warn: '// 此 class 文件结构异常或已被 KBox 底层加密/破坏，无法反编译为可读代码。<br>// 以下为部分字节码十六进制数据，仅供底层分析参考：',
-                decoy_warn: "// 这是一个由 KBox 反编译诱饵链生成的诱饵文件。\n// 为防止浏览器解析爆炸，已在此安全过滤并停止深度读取。"
-            },
-            en: {
-                nav_features: 'Features', nav_advantages: 'Advantages', nav_samples: 'Samples', nav_viewer: 'Viewer', nav_pricing: 'Pricing', nav_faq: 'FAQ',
-                hero_title: 'Next-Gen <span>Java Bytecode</span> Protector', hero_desc: 'Fusing JNIC nativization, VMP virtual machine, and native master-key derivation. Compile your Java code into unreadable machine code and mind-bending BrainFuck.',
-                hero_btn_1: 'View Sample Effects', hero_btn_2: 'Explore Tech Details',
-                features_title: 'Full-Chain Anti-Reverse Engineering', features_sub: 'From Java layer obfuscation to Native layer encryption, completely destroying decompilers and debuggers',
-                feat_1_t: 'JNIC Native Compilation', feat_1_d: 'Compile critical Java methods directly into native C code. LZ77+ChaCha20 packed and encrypted, decrypted and loaded at runtime, isolating static analysis.',
-                feat_2_t: 'VMP Virtual Machine', feat_2_d: 'Dual-state XOR dispatch mechanism, lazy decryption execution. Rolling window watchdog blocks dynamic debugging, tampering silently injects noise.',
-                feat_3_t: 'Native Master Key', feat_3_d: 'Master key derived in native layer via HKDF-SHA256, never enters Java heap memory. Dynamic key rotation per run prevents memory dumping.',
-                feat_4_t: 'Java to BrainFuck', feat_4_d: 'Pro exclusive: Transform core logic into BrainFuck VM instruction sequences, challenging the limits of human and AI reverse engineering.',
-                feat_5_t: 'Control Flow Flattening', feat_5_d: 'L3 type confusion and graded opaque predicates, combined with exception jumps to destroy the original call graph, making decompilers generate unreadable pseudo-code.',
-                feat_6_t: 'Anti-Debug & Anti-Crack', feat_6_d: 'JDWP/javaagent detection, SHA-256 integrity check against repackaging, 256bit digital watermark tracking and unpacking decoys.',
-                adv_title: 'Our Advantages', adv_sub: 'Unmatched technical depth compared to traditional obfuscators',
-                adv_1_t: 'ZKM-Level Protection', adv_1_d: 'Reaches and exceeds the counter capabilities of decompilers, deleting ZKM from decompilation, perfectly defending against the latest decompilation tools.',
-                adv_2_t: 'Pure-Native Key Derivation', adv_2_d: 'Master keys derived and destroyed at the low-level, never entering Java heap memory, 90% blocking memory dumps.',
-                adv_3_t: 'VMP & JNIC Synergy', adv_3_d: 'Seamless combination of code virtualization and native C compilation, thoroughly isolating static and dynamic analysis.',
-                adv_4_t: 'Zero False Positives', adv_4_d: 'Clean execution flow design avoids AV false positives; native compilation can even boost execution efficiency for critical methods.',
-                details_title: 'Functionality Details', details_sub: 'Deep dive into KBox protection mechanisms',
-                det_1_t: 'How does JNIC Native Compilation work?', det_1_d: 'KBox extracts targeted Java methods and translates their bytecode logic into equivalent C source code. This C code is then compiled into a native shared library (.dll/.so/.dylib) using the integrated GCC/Clang toolchain. The original Java method body is replaced with a native JNI bridge. At runtime, the native library is loaded from memory (LZ77 decompressed + ChaCha20 decrypted), meaning the actual logic never touches the Java heap in a readable format.',
-                det_2_t: 'Understanding VMP Virtual Machine Protection', det_2_d: 'The VMP (Virtual Machine Protector) transforms standard Java bytecode into a custom, randomized instruction set architecture (ISA). A custom interpreter (VM) is injected into the application to execute these instructions. The dispatch mechanism uses a dual-state XOR loop, making static tracing extremely difficult. A rolling window watchdog monitors execution integrity; if a debugger attempts to hook or pause the VM, it silently switches to executing "noise" instructions, rendering dynamic analysis useless.',
-                det_3_t: 'Hardware-Bound Class Encryption', det_3_d: 'Class files are encrypted using AES-256-GCM. The decryption key is not stored statically; instead, it is derived at runtime using HKDF-SHA256 based on true hardware fingerprints (CPU ID, MAC, disk serial). This ensures that the protected JAR cannot be run on unauthorized machines and prevents "dump and decrypt" attacks, as the key is never present in the file system.',
-                samples_title: 'Sample Downloads', samples_sub: 'Experience the ultimate protection of KBox Obfuscator firsthand',
-                sample_3: 'Original Test Program', sample_4: 'Fully Obfuscated Version',
-                download: 'Download',
-                viewer_title: 'Online Code Comparison Viewer', viewer_sub: 'Real-time parsing of Helloworld.jar internal structure. No fake data.',
-                viewer_load: 'Loading JAR files...',
-                pricing_title: 'Versions & Licensing', pricing_sub: 'Free version provides ultimate protection basics, Pro unlocks unique capabilities',
-                price_1_t: 'Community / Free', price_free: '/ Free Forever', price_1_d: '⚠️ Note: Free source version will never be updated, support has stopped',
-                price_1_f1: 'Identifier renaming and package scattering', price_1_f2: 'Basic control flow obfuscation & string encryption', price_1_f3: 'JNIC Native Compilation', price_1_f4: 'VMP Virtual Machine Protection', price_1_f5: 'Native Master Key Derivation',
-                price_1_f6: 'Continuous updates & Bug fixes', price_1_f7: 'Java to BrainFuck Conversion', price_1_f_shield: 'Gifted kboxShield Packer (Commercial-grade)', price_1_f9: 'Legal commercial use authorization',
-                price_1_btn: 'Get Final Source',
-                price_2_t: 'Advanced / Pro', price_month: '/ One-time', price_2_d: '⚠️ Note: Pro version cannot be used for commercial profit. Absolutely no technical support is provided, usage rights only. Does not include future updates.',
-                price_2_f1: 'Includes all basic protection from Community', price_2_f2: 'Max strength control flow (L3) & anti-decompiler', price_2_f3: '<strong>Single version permanent license (No updates)</strong>',
-                price_2_f_shield: '<strong>Gifted kboxShield Packer (Commercial-grade like VMP)</strong>', price_2_f4: 'Absolutely no technical support', price_2_f7: 'Legal commercial use authorization',
-                price_2_btn: 'Coming Soon',
-                faq_title: 'Frequently Asked Questions', faq_sub: 'Everything you need to know about KBox Obfuscator',
-                faq_1_q: 'Why does the online viewer show an error when opened locally?', faq_1_a: 'Due to browser security policies (CORS), HTML files opened directly via `file://` protocol cannot read local JAR files. To view the real internal structure, you must serve the folder via a local web server (e.g., run `python -m http.server` in the directory and open `http://localhost:8000`), or simply deploy this page to GitHub Pages which works perfectly.',
-                faq_2_q: 'Why does the viewer show hexadecimal code for .class files?', faq_2_a: 'KBox Obfuscator operates on compiled Java `.class` bytecode. The viewer attempts to parse its structure and method signatures directly. If a class is heavily encrypted or its structure is intentionally destroyed by KBox, it will fall back to raw hexadecimal bytecode to show exactly what the JAR contains. You can clearly see the obfuscated structure and encrypted data blocks.',
-                faq_3_q: 'Does KBox protection affect program performance?', faq_3_a: '⚠️ Major performance overhead warning for code virtualization: Enabling VMP may result in a 2147483647x reduction in execution speed compared to the original product. Due to native decryption and VMP initialization, there is overhead during class loading. However, JNIC-protected methods often run faster. It is strongly recommended to apply VMP only to critical security checks rather than hot loops.',
-                faq_4_q: 'Can I use the free version for my commercial project?', faq_4_a: 'No. According to the custom license, any direct or indirect commercial use (including selling software that integrates this project, or products/games that rely on this project for profit) requires contacting the developer to pay a commercial license fee of no less than $500. Both the free and current Pro versions explicitly prohibit unauthorized commercial use.',
-                faq_5_q: 'Will the obfuscated program still run?', faq_5_a: '⚠️ Severe Warning: We absolutely DO NOT guarantee that any obfuscated artifact will be usable. Due to the extreme nature of JNIC, VMP, and BrainFuck transformations, the output may only be capable of protecting a simple "Helloworld" program without breaking. Use at your own risk.',
-                bug_title: 'Bug Report', bug_sub: 'Found a bug? Report it to us. (Limited to 1 report per IP every 5 hours)',
-                bug_btn: 'Report via Gmail',
-                bug_cooldown: 'Cooldown: Please wait [H] hours and [M] minutes before submitting again.',
-                bug_sent: 'Gmail window opened. If not, check your popup blocker. You cannot submit again for 5 hours.',
-                footer_note: 'Custom license: Source available + Paid commercial use. Commercial use requires contacting the author.',
-                err_cors: 'Error: Cannot load JAR files.<br>1. Use a local web server (e.g., `python -m http.server`).<br>2. Deploying to GitHub Pages works perfectly.<br>3. Ensure Helloworld.jar and Helloworld-obf.jar are in the same directory.',
-                err_404: 'Error: File not found. Please ensure [FILE] exists in the same directory.',
-                hex_warn: '// This class file has an abnormal structure or has been encrypted/destroyed by KBox at the low-level, making it un-decompilable.<br>// Below is partial bytecode hexadecimal data for underlying analysis reference only:',
-                decoy_warn: "// This is a decoy file generated by KBox Anti-Decompiler chain.\n// It has been filtered here to prevent browser crashes and stop deep reading."
-            }
-        };
-
-        let currentLang = 'en';
-        function detectLang() {
-            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            currentLang = (tz && tz.includes('Asia')) ? 'zh' : 'en';
-        }
-
-        function applyLang() {
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (i18n[currentLang] && i18n[currentLang][key]) {
-                    el.innerHTML = i18n[currentLang][key];
-                }
-            });
-            document.documentElement.lang = currentLang;
-            if (window.loadedFiles) {
-                renderFileTree('left', window.loadedFiles.orig);
-                renderFileTree('right', window.loadedFiles.obf);
-            }
-            updateBugTimer();
-        }
-
-        function toggleLang() {
-            currentLang = currentLang === 'zh' ? 'en' : 'zh';
-            applyLang();
-        }
-
-        detectLang();
-        applyLang();
-
-        const canvas = document.getElementById('matrix-bg');
-        const ctx = canvas.getContext('2d');
-        let width, height, drops;
-        const chars = "01ABCDEF{}[]()<>$;:?+-*/&|^%kboxVMPJNIC";
-        function setupMatrix() {
-            width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight;
-            const columns = Math.floor(width / 14); drops = Array(columns).fill(1).map(() => Math.random() * -100);
-        }
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)'; ctx.fillRect(0, 0, width, height);
-            ctx.fillStyle = 'rgba(0, 255, 157, 0.3)'; ctx.font = '14px JetBrains Mono';
-            for (let i = 0; i < drops.length; i++) {
-                ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, drops[i] * 14);
-                if (drops[i] * 14 > height && Math.random() > 0.975) drops[i] = 0; drops[i]++;
-            }
-        }
-        setupMatrix(); setInterval(drawMatrix, 50); window.addEventListener('resize', setupMatrix);
-
-        const progressBar = document.getElementById('progress-bar');
-        const navEl = document.getElementById('nav');
-        window.addEventListener('scroll', () => {
-            const scrollTop = document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            progressBar.style.width = (scrollTop / scrollHeight) * 100 + '%';
-            if (scrollTop > 50) navEl.classList.add('scrolled');
-            else navEl.classList.remove('scrolled');
-        });
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-        document.querySelectorAll('.feature-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-                card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-            });
-        });
-
-        function toggleAccordion(headerEl) {
-            const item = headerEl.parentElement;
-            const content = item.querySelector('.accordion-content');
-            const isOpen = item.classList.contains('open');
-
-            document.querySelectorAll('.accordion-item.open').forEach(openItem => {
-                if (openItem !== item) {
-                    openItem.classList.remove('open');
-                    openItem.querySelector('.accordion-content').style.maxHeight = '0px';
-                }
-            });
-
-            if (isOpen) {
-                item.classList.remove('open');
-                content.style.maxHeight = '0px';
-            } else {
-                item.classList.add('open');
-                content.style.maxHeight = content.scrollHeight + 'px';
-            }
-        }
-
-        function getBugReportTime() {
-            try { return localStorage.getItem('kbox_last_bug_report'); }
-            catch (e) { return null; }
-        }
-
-        function setBugReportTime(time) {
-            try { localStorage.setItem('kbox_last_bug_report', time.toString()); }
-            catch (e) { console.warn("LocalStorage is not available."); }
-        }
-
-        function handleBugReport() {
-            const lastReportTime = getBugReportTime();
-            const now = new Date().getTime();
-            const cooldown = 5 * 60 * 60 * 1000;
-
-            if (lastReportTime && (now - parseInt(lastReportTime) < cooldown)) {
-                updateBugTimer();
-                return;
-            }
-
-            const subject = encodeURIComponent("[KBox Obfuscator Bug Report]");
-            const bodyText = 
-                `Please describe the bug below:\n\n` +
-                `====================\n` +
-                `- KBox Version (Free/Pro):\n` +
-                `- OS (Windows/Linux/Mac):\n` +
-                `- Java Version:\n` +
-                `- Steps to Reproduce:\n` +
-                `  1.\n  2.\n  3.\n` +
-                `- Expected Behavior:\n` +
-                `- Actual Behavior:\n` +
-                `- Error Logs (if any):\n` +
-                `====================\n`;
-            const body = encodeURIComponent(bodyText);
-            
-            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=kboxcbh@gmail.com&su=${subject}&body=${body}`;
-            
-            setBugReportTime(now);
-            window.open(gmailUrl, '_blank');
-            
-            const btn = document.getElementById('bug-report-btn');
-            const msgEl = document.getElementById('bug-timer-msg');
-            if (msgEl) {
-                msgEl.innerHTML = i18n[currentLang].bug_sent;
-                msgEl.style.color = "var(--accent-color)";
-            }
-            if (btn) btn.classList.add('btn-report-disabled');
-            
-            if (!window.bugTimerInterval) {
-                window.bugTimerInterval = setInterval(updateBugTimer, 60000);
-            }
-        }
-
-        function updateBugTimer() {
-            const lastReportTime = getBugReportTime();
-            const btn = document.getElementById('bug-report-btn');
-            const msgEl = document.getElementById('bug-timer-msg');
-            if (!btn || !msgEl) return;
-
-            if (!lastReportTime) {
-                btn.classList.remove('btn-report-disabled');
-                msgEl.innerHTML = '';
-                return;
-            }
-
-            const now = new Date().getTime();
-            const cooldown = 5 * 60 * 60 * 1000;
-            const remaining = cooldown - (now - parseInt(lastReportTime));
-
-            if (remaining <= 0) {
-                if (window.bugTimerInterval) {
-                    clearInterval(window.bugTimerInterval);
-                    window.bugTimerInterval = null;
-                }
-                btn.classList.remove('btn-report-disabled');
-                msgEl.innerHTML = '';
-                return;
-            }
-
-            const hours = Math.floor(remaining / (1000 * 60 * 60));
-            const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
-            
-            msgEl.innerHTML = i18n[currentLang].bug_cooldown.replace('[H]', hours).replace('[M]', minutes);
-            msgEl.style.color = "var(--danger-color)";
-            btn.classList.add('btn-report-disabled');
-
-            if (!window.bugTimerInterval) {
-                window.bugTimerInterval = setInterval(updateBugTimer, 60000);
-            }
-        }
-
-        updateBugTimer();
-
-        // --- 真实读取本地 JAR 文件并尝试在线反编译 ---
-        async function loadJarFiles() {
-            const codeLeft = document.getElementById('code-left');
-            const codeRight = document.getElementById('code-right');
-            const linesLeft = document.getElementById('lines-left');
-            const linesRight = document.getElementById('lines-right');
-            
-            try {
-                codeLeft.innerHTML = `<div class="loading-msg">${i18n[currentLang].viewer_load}</div>`;
-                codeRight.innerHTML = `<div class="loading-msg">${i18n[currentLang].viewer_load}</div>`;
-
-                const origRes = await fetch('Helloworld.jar');
-                if (!origRes.ok) throw new Error(i18n[currentLang].err_404.replace('[FILE]', 'Helloworld.jar'));
-                const origBlob = await origRes.blob();
-                
-                const obfRes = await fetch('Helloworld-obf.jar');
-                if (!obfRes.ok) throw new Error(i18n[currentLang].err_404.replace('[FILE]', 'Helloworld-obf.jar'));
-                const obfBlob = await obfRes.blob();
-
-                const origZip = await JSZip.loadAsync(origBlob);
-                const obfZip = await JSZip.loadAsync(obfBlob);
-
-                window.loadedFiles = { orig: origZip, obf: obfZip };
-
-                renderFileTree('left', origZip);
-                renderFileTree('right', obfZip);
-
-                const firstOrigFile = Object.keys(origZip.files).find(f => !origZip.files[f].dir && !f.split('/').pop().startsWith('_KboxAntiDec_chain'));
-                if (firstOrigFile) {
-                    displayFile('left', firstOrigFile);
-                    document.querySelector(`#tree-left .file-item[data-name="${firstOrigFile}"]`)?.classList.add('active');
-                }
-                
-                const firstObfFile = Object.keys(obfZip.files).find(f => !obfZip.files[f].dir && !f.split('/').pop().startsWith('_KboxAntiDec_chain'));
-                if (firstObfFile) {
-                    displayFile('right', firstObfFile);
-                    document.querySelector(`#tree-right .file-item[data-name="${firstObfFile}"]`)?.classList.add('active');
-                }
-
-            } catch (error) {
-                console.error(error);
-                const errMsg = (error && error.message && (error.message.includes('not found') || error.message.includes('找不到'))) ? error.message : i18n[currentLang].err_cors;
-                const errHtml = `<div class="error-msg">${errMsg}</div>`;
-                if (codeLeft) codeLeft.innerHTML = errHtml;
-                if (codeRight) codeRight.innerHTML = errHtml;
-                if (linesLeft) linesLeft.innerHTML = '';
-                if (linesRight) linesRight.innerHTML = '';
-            }
-        }
-
-        function renderFileTree(side, zip) {
-            const tree = document.getElementById(`tree-${side}`);
-            if (!tree) return;
-            tree.innerHTML = '';
-            
-            Object.keys(zip.files).forEach(filename => {
-                const file = zip.files[filename];
-                if (file.dir) return;
-
-                // 排除 _KboxAntiDec_chain 诱饵文件
-                const shortName = filename.split('/').pop();
-                if (shortName.startsWith('_KboxAntiDec_chain')) return; 
-
-                const item = document.createElement('div');
-                item.className = 'file-item';
-                item.dataset.name = filename;
-                item.dataset.side = side;
-                
-                const ext = filename.split('.').pop().toLowerCase();
-                let icon = '📄';
-                if (ext === 'class') icon = '☕';
-                else if (ext === 'mf' || ext === 'properties') icon = '⚙️';
-                
-                item.innerHTML = `<span class="file-icon">${icon}</span> ${shortName}`;
-                item.addEventListener('click', () => {
-                    document.querySelectorAll(`.file-item[data-side="${side}"]`).forEach(el => el.classList.remove('active'));
-                    item.classList.add('active');
-                    displayFile(side, filename);
-                });
-                tree.appendChild(item);
-            });
-        }
-
-        // Java Class 字节码解析器与反汇编引擎
-        function decompileClass(uint8array) {
-            try {
-                const bytes = uint8array;
-                let pos = 0;
-                const u1 = () => bytes[pos++];
-                const u2 = () => (u1() << 8) | u1();
-                const u4 = () => (u2() << 16) | u2();
-                
-                const magic = u4();
-                if (magic !== 0xCAFEBABE) return null;
-                
-                u2(); u2(); // minor, major
-                const cpCount = u2();
-                const cp = [null];
-                
-                for (let i = 1; i < cpCount; i++) {
-                    const tag = u1();
-                    switch(tag) {
-                        case 1: { // Utf8
-                            const len = u2();
-                            let str = '';
-                            for(let j=0; j<len; j++) str += String.fromCharCode(u1());
-                            cp[i] = { type: 'Utf8', value: str };
-                            break;
-                        }
-                        case 3: case 4: u4(); cp[i] = {}; break;
-                        case 5: case 6: u4(); u4(); cp[i] = {}; i++; break;
-                        case 7: cp[i] = { type: 'Class', nameIndex: u2() }; break;
-                        case 8: cp[i] = { type: 'String', stringIndex: u2() }; break;
-                        case 9: cp[i] = { type: 'Fieldref', classIndex: u2(), natIndex: u2() }; break;
-                        case 10: cp[i] = { type: 'Methodref', classIndex: u2(), natIndex: u2() }; break;
-                        case 11: cp[i] = { type: 'InterfaceMethodref', classIndex: u2(), natIndex: u2() }; break;
-                        case 12: cp[i] = { type: 'NameAndType', nameIndex: u2(), descIndex: u2() }; break;
-                        case 15: u1(); u2(); cp[i] = {}; break;
-                        case 16: u2(); cp[i] = {}; break;
-                        case 17: case 18: u2(); u2(); cp[i] = {}; break;
-                        case 19: case 20: u2(); cp[i] = {}; break;
-                        default: return null;
-                    }
-                }
-                
-                const getUtf8 = (index) => cp[index] && cp[index].type === 'Utf8' ? cp[index].value : null;
-                const getClassName = (index) => {
-                    const c = cp[index];
-                    if (c && c.type === 'Class') return getUtf8(c.nameIndex)?.replace(/\//g, '.');
-                    return null;
-                };
-                const getRef = (index) => {
-                    const ref = cp[index];
-                    if (!ref) return null;
-                    const nat = cp[ref.natIndex];
-                    if (!nat) return null;
-                    return {
-                        className: getClassName(ref.classIndex),
-                        name: getUtf8(nat.nameIndex),
-                        desc: getUtf8(nat.descIndex)
-                    };
-                };
-                const parseDesc = (desc) => desc ? desc.replace(/L([^;]+);/g, (m, p1) => p1.replace(/\//g, '.')).replace(/I/g, 'int').replace(/V/g, 'void').replace(/Z/g, 'boolean').replace(/\[I/g, 'int[]').replace(/\[L([^;]+);/g, '$1[]') : '';
-
-                u2(); // access flags
-                const thisClass = getClassName(u2());
-                const superClass = getClassName(u2());
-                
-                const interfacesCount = u2();
-                const interfaces = [];
-                for(let i=0; i<interfacesCount; i++) interfaces.push(getClassName(u2()));
-                
-                const parseAttributes = () => {
-                    const attrCount = u2();
-                    const attrs = [];
-                    for(let i=0; i<attrCount; i++) {
-                        const name = getUtf8(u2());
-                        const len = u4();
-                        attrs.push({ name, start: pos, len });
-                        pos += len;
-                    }
-                    return attrs;
-                };
-                
-                const fieldsCount = u2();
-                const fields = [];
-                for(let i=0; i<fieldsCount; i++) {
-                    u2();
-                    fields.push({ name: getUtf8(u2()), desc: getUtf8(u2()) });
-                    parseAttributes();
-                }
-                
-                const methodsCount = u2();
-                const methods = [];
-                for(let i=0; i<methodsCount; i++) {
-                    u2();
-                    const name = getUtf8(u2());
-                    const desc = getUtf8(u2());
-                    const attrs = parseAttributes();
-                    methods.push({ name, desc, attrs });
-                }
-                
-                let pkg = '';
-                let cls = thisClass || 'Unknown';
-                if (cls.includes('.')) {
-                    const lastDot = cls.lastIndexOf('.');
-                    pkg = `package ${cls.substring(0, lastDot)};\n\n`;
-                    cls = cls.substring(lastDot + 1);
-                }
-                
-                let code = `// Decompiled by KBox Online Viewer\n`;
-                code += `// Warning: This is a structural & bytecode representation, not exact source.\n\n`;
-                code += pkg;
-                code += `public class ${cls}`;
-                if (superClass && superClass !== 'java.lang.Object') code += ` extends ${superClass}`;
-                if (interfaces.length > 0) code += ` implements ${interfaces.join(', ')}`;
-                code += ` {\n\n`;
-                
-                if (fields.length > 0) {
-                    code += `    // Fields\n`;
-                    fields.forEach(f => code += `    ${parseDesc(f.desc)} ${f.name};\n`);
-                    code += `\n`;
-                }
-                
-                if (methods.length > 0) {
-                    code += `    // Methods\n`;
-                    methods.forEach(m => {
-                        const match = m.desc.match(/\((.*)\)(.*)/);
-                        if (match) {
-                            const retType = parseDesc(match[2]);
-                            const argsType = match[1] ? match[1].split(';').filter(Boolean).map(parseDesc).join(', ') : '';
-                            
-                            if (m.name === '<init>') code += `    public ${cls}(${argsType})`;
-                            else if (m.name === '<clinit>') code += `    static`;
-                            else code += `    public ${retType} ${m.name}(${argsType})`;
-                            
-                            // 查找 Code 属性
-                            const codeAttr = m.attrs.find(a => a.name === 'Code');
-                            if (codeAttr) {
-                                code += ` {\n`;
-                                const startPos = codeAttr.start;
-                                pos = startPos + 2; // max_stack
-                                pos += 2; // max_locals
-                                const codeLen = u4();
-                                const codeBytes = bytes.slice(pos, pos + codeLen);
-                                
-                                // 简单反汇编循环
-                                let cPos = 0;
-                                const cu1 = () => codeBytes[cPos++];
-                                const cu2 = () => (cu1() << 8) | cu1();
-                                
-                                while(cPos < codeLen) {
-                                    const op = cu1();
-                                    let instr = `        // ${cPos-1}: `;
-                                    switch(op) {
-                                        case 0x12: { // ldc
-                                            const idx = cu1();
-                                            const c = cp[idx];
-                                            if (c && c.type === 'String') instr += `ldc "${getUtf8(c.stringIndex)}"`;
-                                            else instr += `ldc #${idx}`;
-                                            break;
-                                        }
-                                        case 0xb2: // getstatic
-                                        case 0xb3: // putstatic
-                                        case 0xb4: // getfield
-                                        case 0xb5: { // putfield
-                                            const fref = getRef(cu2());
-                                            instr += `${['getstatic','putstatic','getfield','putfield'][op-0xb2]} ${fref.className}.${fref.name}`;
-                                            break;
-                                        }
-                                        case 0xb6: // invokevirtual
-                                        case 0xb7: // invokespecial
-                                        case 0xb8: { // invokestatic
-                                            const mref = getRef(cu2());
-                                            instr += `${['invokevirtual','invokespecial','invokestatic'][op-0xb6]} ${mref.className}.${mref.name}()`;
-                                            break;
-                                        }
-                                        case 0xb1: instr += `return`; break;
-                                        case 0x2a: instr += `aload_0`; break;
-                                        default:
-                                            instr += `opcode_0x${op.toString(16)}`;
-                                            break;
-                                    }
-                                    code += instr + `\n`;
-                                }
-                                code += `    }\n\n`;
-                            } else {
-                                code += `;\n`;
-                            }
-                        } else {
-                            code += `    void ${m.name}();\n`;
-                        }
-                    });
-                }
-                
-                code += `\n}\n`;
-                return code;
-            } catch (e) {
-                console.error("Decompile error:", e);
-                return null;
-            }
-        }
-
-        async function displayFile(side, filename) {
-            const zip = side === 'left' ? window.loadedFiles.orig : window.loadedFiles.obf;
-            const file = zip.files[filename];
-            const codeEl = document.getElementById(`code-${side}`);
-            const linesEl = document.getElementById(`lines-${side}`);
-            const paneHeader = document.getElementById(`pane-header-${side}`);
-            
-            if (!codeEl || !linesEl || !paneHeader) return;
-
-            paneHeader.textContent = filename;
-            codeEl.style.opacity = '0.5';
-            
-            try {
-                const ext = filename.split('.').pop().toLowerCase();
-                const shortName = filename.split('/').pop();
-
-                // 诱饵文件拦截
-                if (shortName.startsWith('_KboxAntiDec_chain')) {
-                    codeEl.textContent = i18n[currentLang].decoy_warn;
-                    linesEl.textContent = '1';
-                    codeEl.style.opacity = '1';
-                    return;
-                }
-
-                if (ext === 'class') {
-                    const uint8array = await file.async('uint8array');
-                    
-                    // 尝试在线反编译
-                    const decompiled = decompileClass(uint8array);
-                    if (decompiled) {
-                        codeEl.textContent = decompiled;
-                    } else {
-                        // 解析失败，回退到十六进制
-                        let hexStr = i18n[currentLang].hex_warn + '\n\n';
-                        for (let i = 0; i < uint8array.length; i++) {
-                            if (i % 16 === 0) hexStr += (i.toString(16).padStart(8, '0') + '  ');
-                            hexStr += uint8array[i].toString(16).padStart(2, '0').toUpperCase() + ' ';
-                            if (i % 16 === 7) hexStr += ' ';
-                            if (i % 16 === 15) hexStr += '\n';
-                        }
-                        codeEl.textContent = hexStr;
-                    }
-                } else {
-                    const text = await file.async('string');
-                    codeEl.textContent = text;
-                }
-                
-                const lines = codeEl.textContent.split('\n').length;
-                let linesHtml = '';
-                for (let i = 1; i <= lines; i++) linesHtml += i + '\n';
-                linesEl.textContent = linesHtml;
-                codeEl.style.opacity = '1';
-            } catch (e) {
-                codeEl.innerHTML = `<div class="error-msg">Error reading file: ${e.message}</div>`;
-            }
-        }
-
-        loadJarFiles();
-    </script>
+<script src="i18n.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="viewer.js" defer></script>
 </body>
 </html>
